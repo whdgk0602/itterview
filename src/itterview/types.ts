@@ -1,0 +1,32 @@
+export const JOBS = ['프론트엔드 개발자', '백엔드 개발자', 'iOS 개발자', 'Android 개발자'] as const
+export const CATEGORIES = ['운영체제(OS)', '네트워크', '자료구조', '데이터베이스', '알고리즘'] as const
+
+export type Job = (typeof JOBS)[number]
+export type Category = (typeof CATEGORIES)[number]
+export type Level = '기초' | '보통' | '심화'
+
+/** unknown은 "모르겠어요"로 제출한 경우입니다. 기록과 난이도에서는 오답으로 다룹니다. */
+export type Result = 'correct' | 'incorrect' | 'unknown'
+
+/** 채점 API에서 받아야 하는 형태입니다. */
+export interface Feedback {
+  result: Result
+  /** 정답이면 피드백, 오답이나 모르겠어요면 정답 해설 */
+  feedback: string
+  /** correct일 때만 */
+  followUp?: string
+  /** incorrect, unknown일 때만 */
+  encouragement?: string
+}
+
+/** 날짜 키는 사용자 기기 시간 기준 YYYY-MM-DD입니다. */
+export type History = Record<string, Result>
+
+export interface Progress {
+  today: Date
+  streak: number
+  level: Level
+  /** 이번 주 분야를 아직 고르지 않았으면 비워둡니다. */
+  category?: Category
+  history: History
+}

@@ -5,6 +5,7 @@ import {
   appendHistoryEntry,
   clearState,
   createInitialState,
+  hasAnsweredToday,
   loadState,
   parseBackup,
   saveState,
@@ -14,7 +15,7 @@ import { calculateStreak } from '../lib/streak'
 import { todayString } from '../lib/date'
 
 export function useLocalStorage() {
-  const initialResult = loadState()
+  const [initialResult] = useState(loadState)
   const [state, setState] = useState<AppState | null>(
     initialResult.status === 'ok' ? initialResult.state : null,
   )
@@ -27,26 +28,37 @@ export function useLocalStorage() {
   }, [])
 
   const completeOnboarding = useCallback((profile: UserProfile) => {
-    const initial = createInitialState(profile)
+    const initial = { ...createInitialState(profile), categoryPickedAt: todayString() }
     saveState(initial)
     setState(initial)
   }, [])
 
-  const recordAnswer = useCallback((question: string, isCorrect: boolean, feedback: string) => {
+  const pickCategory = useCallback((focusTopic: string) => {
     setState((prev) => {
       if (!prev) return prev
+      const next: AppState = {
+        ...prev,
+        userProfile: { ...prev.userProfile, focusTopic },
+        categoryPickedAt: todayString(),
+      }
+      saveState(next)
+      return next
+    })
+  }, [])
 
-      const today = todayString()
-      const entry: HistoryEntry = { date: today, question, isCorrect, feedback }
+  const recordAnswer = useCallback((entry: HistoryEntry) => {
+    setState((prev) => {
+      if (!prev || hasAnsweredToday(prev, entry.date)) return prev
+
       const withHistory = appendHistoryEntry(prev, entry)
-      const newStreak = calculateStreak(prev.streak, prev.lastCheckIn, today)
+      const newStreak = calculateStreak(prev.streak, prev.lastCheckIn, entry.date)
       const recentResults = withHistory.history.slice(-2).map((h) => h.isCorrect)
       const newDifficulty = calculateDifficulty(prev.userProfile.difficultyLevel, recentResults)
 
       const next: AppState = {
         ...withHistory,
         streak: newStreak,
-        lastCheckIn: today,
+        lastCheckIn: entry.date,
         userProfile: { ...prev.userProfile, difficultyLevel: newDifficulty },
       }
 
@@ -64,5 +76,5 @@ export function useLocalStorage() {
     return true
   }, [])
 
-  return { state, isCorrupted, resetCorrupted, completeOnboarding, recordAnswer, importBackup }
+  return { state, isCorrupted, resetCorrupted, completeOnboarding, pickCategory, recordAnswer, importBackup }
 }

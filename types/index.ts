@@ -11,6 +11,11 @@ export interface HistoryEntry {
   question: string
   isCorrect: boolean
   feedback: string
+  // 아래는 리디자인 이후 기록에만 있다 (예전 기록/백업에는 없음)
+  answer?: string
+  isUnknown?: boolean // "모르겠어요"로 제출. isCorrect는 항상 false
+  followUpQuestion?: string | null
+  encouragement?: string | null
 }
 
 export interface AppState {
@@ -18,6 +23,7 @@ export interface AppState {
   streak: number
   lastCheckIn: string // YYYY-MM-DD
   history: HistoryEntry[]
+  categoryPickedAt?: string // YYYY-MM-DD, 이번 주 분야를 고른 날. 없으면 다음 접속 때 묻는다
 }
 
 export interface GenerateQuestionRequest {

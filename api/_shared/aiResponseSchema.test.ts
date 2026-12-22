@@ -41,6 +41,11 @@ describe('parseGradeResponse', () => {
     expect(parseGradeResponse(raw)).toBeNull()
   })
 
+  it('feedback이 비어 있으면 null을 반환한다', () => {
+    const raw = JSON.stringify({ isCorrect: true, feedback: ' ', followUpQuestion: null, encouragement: null })
+    expect(parseGradeResponse(raw)).toBeNull()
+  })
+
   it('필드 타입이 잘못되면 null을 반환한다', () => {
     const raw = JSON.stringify({ isCorrect: 'yes', feedback: 'F', followUpQuestion: null, encouragement: null })
     expect(parseGradeResponse(raw)).toBeNull()

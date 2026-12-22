@@ -35,6 +35,15 @@ export function serializeState(state: AppState): string {
   return JSON.stringify(state, null, 2)
 }
 
+export function downloadBackup(state: AppState): void {
+  const url = URL.createObjectURL(new Blob([serializeState(state)], { type: 'application/json' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `ai-coaching-backup-${state.lastCheckIn || 'new'}.json`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 export function parseBackup(raw: string): AppState | null {
   try {
     const parsed = JSON.parse(raw)

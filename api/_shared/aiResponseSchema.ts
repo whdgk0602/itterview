@@ -18,7 +18,7 @@ export function parseGradeResponse(raw: string): AIGradeResponse | null {
   const obj = data as Record<string, unknown>
 
   if (typeof obj.isCorrect !== 'boolean') return null
-  if (typeof obj.feedback !== 'string') return null
+  if (typeof obj.feedback !== 'string' || !obj.feedback.trim()) return null
   if (obj.followUpQuestion !== null && typeof obj.followUpQuestion !== 'string') return null
   if (obj.encouragement !== null && typeof obj.encouragement !== 'string') return null
 
