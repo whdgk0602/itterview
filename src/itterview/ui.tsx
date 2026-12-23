@@ -1,19 +1,20 @@
 import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 
-type Variant = 'primary' | 'secondary' | 'danger' | 'dangerOutline'
+type Variant = 'primary' | 'secondary' | 'text' | 'danger' | 'dangerSoft'
 
 const VARIANT: Record<Variant, string> = {
-  primary: 'bg-pine text-paper font-bold enabled:hover:bg-pine-hover enabled:active:bg-pine-press disabled:bg-disabled disabled:text-sub',
-  secondary: 'border-[1.5px] border-pine bg-paper text-pine font-semibold enabled:hover:bg-pale enabled:active:bg-mint disabled:border-line disabled:text-sub',
-  danger: 'bg-caution text-paper font-bold hover:bg-caution-hover active:bg-caution-press',
-  dangerOutline: 'border-[1.5px] border-caution bg-paper text-caution font-semibold hover:bg-caution-bg',
+  primary: 'bg-brand text-white enabled:hover:bg-brand-hover enabled:active:bg-brand-press disabled:bg-fill-strong disabled:text-sub',
+  secondary: 'bg-fill text-body hover:bg-fill-strong',
+  text: 'text-sub hover:bg-fill',
+  danger: 'bg-warm text-white hover:bg-warm-hover',
+  dangerSoft: 'bg-white text-warm hover:bg-warm-mark',
 }
 
-export function Button({ variant = 'primary', className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+export function Button({ variant = 'primary', className = 'h-13.5 rounded-button px-5.5 text-[17px]', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
   return (
     <button
       type="button"
-      className={`h-13 rounded-sheet px-4 text-base whitespace-nowrap transition-colors duration-[120ms] ease-linear ${VARIANT[variant]} ${className}`}
+      className={`shrink-0 font-semibold whitespace-nowrap transition duration-[120ms] enabled:active:scale-98 ${VARIANT[variant]} ${className}`}
       {...props}
     />
   )
@@ -38,62 +39,39 @@ export function useFilePicker(onPick: (file: File) => void) {
   return { input, open: () => ref.current?.click() }
 }
 
-const stroke = { fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
-
-export const SettingsIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 22 22" strokeWidth="1.8" {...stroke}>
-    <path d="M3 7h8M17 7h2M3 15h2M11 15h8" />
-    <circle cx="14" cy="7" r="2.6" />
-    <circle cx="8" cy="15" r="2.6" />
-  </svg>
-)
-export const CloseIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 22 22" strokeWidth="2" {...stroke}>
-    <path d="M5 5l12 12M17 5L5 17" />
-  </svg>
-)
-export const CheckIcon = ({ className = '' }) => (
-  <svg width="18" height="18" viewBox="0 0 18 18" strokeWidth="2.4" className={`shrink-0 ${className}`} {...stroke}>
-    <path d="M3.5 9.5l3.7 3.7L14.5 5" />
-  </svg>
-)
-const ChevronIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 18 18" strokeWidth="2" className="transition-transform duration-200 ease-out group-open:rotate-180" {...stroke}>
-    <path d="M4 7l5 5 5-5" />
-  </svg>
-)
-const WarnIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" strokeWidth="2" className="shrink-0 text-caution" {...stroke}>
-    <circle cx="12" cy="12" r="10" />
-    <path d="M12 7v6M12 16.8v.2" />
-  </svg>
-)
-
-/** 불러오는 중과 채점 중에 쓰는 물결선. 색은 className의 text-* 로 정합니다. */
-export const PenLine = ({ className = 'text-pen' }) => (
-  <svg width="150" height="14" viewBox="0 0 150 14" stroke="currentColor" strokeWidth="3" className={className} aria-hidden>
-    <path pathLength={1} className="pen-stroke animate-pen" d="M3 8C14 2 20 12 31 7S50 3 60 8S80 12 91 6S112 3 122 8S138 11 147 6" />
-  </svg>
-)
-
-export function Notice({ title, children, className = '' }: { title?: string; children: ReactNode; className?: string }) {
+function Icon({ children, className = 'size-5', width = 1.8 }: { children: ReactNode; className?: string; width?: number }) {
   return (
-    <div className={`flex gap-3 rounded-sheet bg-caution-bg p-4 text-[15px] leading-6 ${className}`}>
-      <WarnIcon />
-      <div className="flex min-w-0 flex-col gap-1">
-        {title && <strong className="text-base leading-6 font-bold">{title}</strong>}
-        {children}
-      </div>
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`shrink-0 ${className}`}>
+      {children}
+    </svg>
+  )
+}
+export const SettingsIcon = () => (
+  <Icon className="size-6" width={1.6}>
+    <path d="M3.5 6.5h7M15 6.5h1.5M3.5 13.5H5M9.5 13.5h7" />
+    <circle cx="12.7" cy="6.5" r="2.2" />
+    <circle cx="7.3" cy="13.5" r="2.2" />
+  </Icon>
+)
+export const CloseIcon = () => <Icon className="size-5.5" width={2}><path d="M5 5l10 10M15 5L5 15" /></Icon>
+export const CheckIcon = () => <Icon className="size-4.5" width={2.5}><path d="M4.5 10.5l3.7 3.7L15.5 6.5" /></Icon>
+export const TriangleIcon = () => <Icon className="size-4.5" width={2.2}><path d="M10 4.5l6 10.5H4z" /></Icon>
+
+export function Notice({ title, children, className = '' }: { title: string; children: ReactNode; className?: string }) {
+  return (
+    <div role="alert" className={`rounded-[18px] bg-warm-soft px-4 py-3.5 text-note ${className}`}>
+      <strong className="font-bold text-warm">{title}</strong>
+      <p>{children}</p>
     </div>
   )
 }
 
-export function Fold({ title, open, children, className = '' }: { title: string; open?: boolean; children: ReactNode; className?: string }) {
+export function Fold({ title, open, large = false, children }: { title: string; open?: boolean; large?: boolean; children: ReactNode }) {
   return (
-    <details open={open} className={`group border-t border-line ${className}`}>
-      <summary className="flex min-h-13 cursor-pointer items-center justify-between text-label font-bold text-pine">
+    <details open={open} className="group rounded-[20px] bg-fill px-5">
+      <summary className={`flex cursor-pointer items-center justify-between rounded-[20px] ${large ? 'min-h-15 text-base font-bold' : 'min-h-13 text-note font-semibold text-body'}`}>
         {title}
-        <ChevronIcon />
+        <Icon className="size-5 text-sub transition-transform duration-200 group-open:rotate-180"><path d="M5 8l5 5 5-5" /></Icon>
       </summary>
       <div className="pb-5">{children}</div>
     </details>
@@ -106,22 +84,20 @@ export function OptionGroup<T extends string>(props: {
   value: T | undefined
   onChange: (v: T) => void
   suffix?: (v: T) => string
-  columns?: 2 | 3
 }) {
   const name = useId()
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-2.5 text-[17px] leading-[26px] font-bold">{props.legend}</legend>
-      <div className={`grid grid-cols-2 gap-2 ${props.columns === 3 ? 'lg:grid-cols-3' : ''}`}>
+      <legend className="mb-3 text-[17px] leading-6.5 font-bold">{props.legend}</legend>
+      <div className="flex flex-wrap gap-2">
         {props.options.map((o) => (
           <label
             key={o}
-            className="relative flex min-h-13 cursor-pointer items-center justify-between gap-1.5 rounded-sheet border-[1.5px] border-pine bg-paper px-3 text-base leading-5 font-semibold hover:bg-pale has-checked:bg-pine has-checked:text-paper has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
+            className="relative flex h-12 cursor-pointer items-center rounded-full bg-fill px-4.5 text-base font-semibold text-body transition-colors duration-[120ms] hover:bg-fill-strong has-checked:bg-brand has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
           >
-            <input type="radio" name={name} value={o} checked={props.value === o} onChange={() => props.onChange(o)} className="peer sr-only" />
+            <input type="radio" name={name} value={o} checked={props.value === o} onChange={() => props.onChange(o)} className="sr-only" />
             {o}
             {props.suffix?.(o)}
-            <CheckIcon className="invisible peer-checked:visible" />
           </label>
         ))}
       </div>
@@ -139,7 +115,13 @@ export function Modal({ open, onClose, label, className = '', children }: { open
     if (!open && el.open) el.close()
   }, [open])
   return (
-    <dialog ref={ref} aria-label={label} onClose={onClose} className={`text-ink backdrop:bg-ink/60 ${className}`}>
+    <dialog
+      ref={ref}
+      aria-label={label}
+      onClose={onClose}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+      className={`bg-white text-ink backdrop:bg-ink/50 ${className}`}
+    >
       {open && children}
     </dialog>
   )

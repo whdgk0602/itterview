@@ -1,23 +1,33 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { addDays, weekdayName } from './calendar'
 import { FeedbackText } from './FeedbackText'
 import { useElapsedSeconds, useKeyboardViewport } from './hooks'
-import { PageStack, SheetHead, Shell, type BackupActions } from './layout'
-import { FourWeeks, MarkedDate, ThisWeek } from './marks'
+import { Logo, Shell, type BackupActions } from './layout'
+import { ThisWeek } from './marks'
+import { Mug } from './Mug'
 import { CATEGORIES, JOBS, type Category, type Feedback, type Job, type Progress, type Result } from './types'
-import { Button, Fold, Modal, Notice, OptionGroup, PenLine, useFilePicker } from './ui'
+import { Button, CheckIcon, Fold, Modal, Notice, OptionGroup, TriangleIcon, useFilePicker } from './ui'
 
 interface MainProps {
   progress: Progress
   backup: BackupActions
 }
 
-const PAD = 'px-4.5 lg:px-12'
-const TITLE = 'font-serif text-[21px] leading-8 font-semibold tracking-[-0.02em] lg:text-[26px] lg:leading-10'
-const Label = ({ children }: { children: ReactNode }) => <h2 className="text-label font-bold text-pine">{children}</h2>
-const Question = ({ children, className = '' }: { children: ReactNode; className?: string }) => (
-  <h1 className={`font-serif text-question font-semibold tracking-[-0.02em] lg:text-question-lg ${className}`}>{children}</h1>
-)
+const PAD = 'px-5 lg:px-0'
+const TITLE = 'text-2xl leading-8.5 font-extrabold tracking-[-0.03em] lg:text-[30px] lg:leading-[43px]'
+const WIDE_BUTTON = 'h-14 rounded-button px-5.5 text-[17px]'
+const TEXT_LINK = 'h-12 rounded-button px-5.5 text-[15px]'
+
+function Tags({ progress }: { progress: Progress }) {
+  const tag = 'rounded-lg bg-fill px-2.5 text-sm leading-7 font-semibold text-body'
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {progress.category && <span className={tag}>{progress.category}</span>}
+      <span className={tag}>난이도 {progress.level}</span>
+    </div>
+  )
+}
+
+const ImportError = () => <Notice title="백업을 불러오지 못했어요">잇터뷰에서 저장한 파일인지 확인해주세요.</Notice>
 
 /* A. 온보딩 */
 export function OnboardingScreen({ onStart, onImport, importFailed }: {
@@ -29,34 +39,31 @@ export function OnboardingScreen({ onStart, onImport, importFailed }: {
   const [category, setCategory] = useState<Category>()
   const picker = useFilePicker(onImport)
   return (
-    <div className="mx-auto flex min-h-dvh max-w-166 flex-col px-3 pt-5 pb-3.5 lg:max-w-302 lg:px-6 lg:pt-20 lg:pb-10">
-      <main className="flex flex-1 flex-col border-t-14 border-pine lg:flex-none lg:flex-row lg:gap-1 lg:border-t-18">
-        <section className="flex flex-col justify-between gap-12 border-b-[1.5px] border-pine bg-paper px-4.5 pt-6.5 pb-5.5 lg:w-100 lg:shrink-0 lg:border-0 lg:bg-pine lg:px-11 lg:py-12 lg:text-paper">
-          <div className="flex flex-col gap-2.5 lg:gap-5">
-            <h1 className="font-serif text-[58px] leading-[70px] font-bold tracking-[-0.04em] text-pine lg:text-[112px] lg:leading-[128px] lg:tracking-[-0.05em] lg:text-paper">잇터뷰</h1>
-            <p className="text-lg leading-[29px] font-medium lg:font-serif lg:text-[25px] lg:leading-[42px] lg:tracking-[-0.02em]">하루 한 문제, 깐깐한 시니어 개발자에게 답해보는 기술 면접 연습</p>
-          </div>
-          <p className="hidden text-base leading-7 text-mint lg:block">매일 한 문제에 글로 답하면 바로 피드백을 드려요.<br />틀린 날도 참여한 날로 남아요.</p>
-        </section>
-        <form
-          className="flex flex-1 flex-col gap-6.5 bg-paper p-4.5 pt-5.5 lg:gap-9 lg:p-12"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (job && category) onStart({ job, category })
-          }}
-        >
-          <OptionGroup legend="목표 직무" options={JOBS} value={job} onChange={setJob} />
-          <OptionGroup legend="이번 주 집중 카테고리" options={CATEGORIES} value={category} onChange={setCategory} columns={3} />
-          <div className="mt-auto flex flex-col gap-1.5 lg:mt-3 lg:flex-row lg:items-center lg:gap-3">
-            <Button type="submit" disabled={!job || !category} className="lg:h-14 lg:min-w-60 lg:text-[17px]">시작하기</Button>
-            <button type="button" onClick={picker.open} className="h-12 rounded-sheet px-3 text-[15px] font-semibold text-pine underline underline-offset-4 lg:text-base">백업 불러오기</button>
-            {picker.input}
-          </div>
-          {importFailed && <div role="alert"><Notice title="백업을 불러오지 못했어요">잇터뷰에서 저장한 백업 파일인지 확인해주세요.</Notice></div>}
-        </form>
-      </main>
-      <PageStack />
-    </div>
+    <main className="mx-auto flex min-h-dvh max-w-160 flex-col gap-8 px-5 pt-11 pb-4 lg:max-w-272 lg:flex-row lg:items-center lg:gap-22 lg:px-6 lg:py-18">
+      <div className="flex flex-col gap-4.5 lg:flex-1 lg:gap-7">
+        <Mug className="w-26 lg:w-47.5" />
+        <div className="flex flex-col gap-2 lg:gap-3.5">
+          <h1 className="text-[28px] leading-[39px] font-extrabold tracking-[-0.03em] lg:text-[44px] lg:leading-15">하루 한 문제,<br />깐깐한 선배와 면접 연습</h1>
+          <p className="text-base leading-[25px] text-sub lg:text-lg lg:leading-7.5">잇터뷰가 매일 기술 면접 질문을 하나씩 드려요. 틀려도 괜찮아요.</p>
+        </div>
+      </div>
+      <form
+        className="flex flex-1 flex-col gap-8 lg:gap-9"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (job && category) onStart({ job, category })
+        }}
+      >
+        <OptionGroup legend="어떤 직무를 준비하세요?" options={JOBS} value={job} onChange={setJob} />
+        <OptionGroup legend="이번 주에는 무엇을 연습할까요?" options={CATEGORIES} value={category} onChange={setCategory} />
+        <div className="mt-auto flex flex-col gap-1 lg:mt-2">
+          {importFailed && <div className="mb-3"><ImportError /></div>}
+          <Button type="submit" disabled={!job || !category} className={WIDE_BUTTON}>시작하기</Button>
+          <Button variant="text" onClick={picker.open} className={`self-center ${TEXT_LINK}`}>백업 불러오기</Button>
+          {picker.input}
+        </div>
+      </form>
+    </main>
   )
 }
 
@@ -64,17 +71,17 @@ export function OnboardingScreen({ onStart, onImport, importFailed }: {
 export function WeeklyCategoryScreen({ progress, backup, lastCategory, onPick }: MainProps & { lastCategory: Category; onPick: (c: Category) => void }) {
   const [category, setCategory] = useState<Category>(lastCategory)
   return (
-    <Shell progress={{ ...progress, category: undefined }} backup={backup}>
-      <form className="flex flex-1 flex-col bg-paper" onSubmit={(e) => { e.preventDefault(); onPick(category) }}>
-        <SheetHead progress={{ ...progress, category: undefined }} />
-        <div className={`flex flex-1 flex-col gap-6 pt-6 pb-4.5 lg:gap-8 lg:pt-9 lg:pb-10 ${PAD}`}>
-          <div className="flex flex-col gap-2">
-            <h1 className="font-serif text-[25px] leading-[38px] font-bold tracking-[-0.03em] text-pine lg:text-[34px] lg:leading-[50px]">이번 주는 무엇을 연습할까요?</h1>
-            <p className="text-base leading-[27px] lg:text-lg lg:leading-[30px]">새로운 한 주예요. 고른 분야에서 일요일까지 하루 한 문제씩 나와요.</p>
+    <Shell progress={progress} backup={backup}>
+      <form className={`flex flex-1 flex-col gap-7 pt-5 pb-4 lg:pt-0 ${PAD}`} onSubmit={(e) => { e.preventDefault(); onPick(category) }}>
+        <div className="flex flex-col gap-5">
+          <Mug className="w-23 lg:w-28" />
+          <div className="flex flex-col gap-1.5">
+            <h1 className={TITLE}>이번 주는 무엇을 연습할까요?</h1>
+            <p className="leading-6.5 text-sub">고른 분야에서 일요일까지 하루 한 문제씩 드려요.</p>
           </div>
-          <OptionGroup legend="이번 주 집중 카테고리" options={CATEGORIES} value={category} onChange={setCategory} columns={3} suffix={(c) => (c === lastCategory ? ' (지난주)' : '')} />
-          <Button type="submit" className="mt-auto lg:mt-0 lg:h-14 lg:min-w-60 lg:self-start lg:text-[17px]">오늘의 질문 받기</Button>
         </div>
+        <OptionGroup legend="이번 주 분야" options={CATEGORIES} value={category} onChange={setCategory} suffix={(c) => (c === lastCategory ? ' (지난주)' : '')} />
+        <Button type="submit" className={`mt-auto lg:mt-0 lg:min-w-55 lg:self-start ${WIDE_BUTTON}`}>오늘의 질문 받기</Button>
       </form>
     </Shell>
   )
@@ -84,14 +91,13 @@ export function WeeklyCategoryScreen({ progress, backup, lastCategory, onPick }:
 export function QuestionLoadingScreen(props: MainProps) {
   return (
     <Shell {...props}>
-      <section className="flex-1 bg-paper">
-        <SheetHead progress={props.progress} />
-        <div role="status" className={`flex flex-col gap-2.5 py-6.5 lg:py-9 ${PAD}`}>
-          <h1 className={TITLE}>오늘의 질문을 가져오고 있어요</h1>
-          <PenLine className="text-pine" />
-          <p className="text-[15px] leading-6 text-sub">보통 4초쯤 걸려요</p>
+      <div role="status" className={`flex items-end gap-4 pt-3.5 lg:pt-0 ${PAD}`}>
+        <Mug steam className="w-23 lg:w-26" />
+        <div className="pb-2.5">
+          <h1 className="text-xl leading-7.5 font-bold tracking-[-0.02em] lg:text-[22px]">오늘의 질문을 고르고 있어요</h1>
+          <p className="text-note text-sub">보통 4초쯤 걸려요</p>
         </div>
-      </section>
+      </div>
     </Shell>
   )
 }
@@ -100,15 +106,15 @@ export function QuestionLoadingScreen(props: MainProps) {
 export function QuestionErrorScreen({ message, onRetry, ...props }: MainProps & { message: string; onRetry: () => void }) {
   return (
     <Shell {...props}>
-      <section className="flex-1 bg-paper">
-        <SheetHead progress={props.progress} />
-        <div role="alert" className={`flex flex-col gap-3.5 py-6.5 lg:items-start lg:py-9 ${PAD}`}>
-          <h1 className={TITLE}>오늘의 질문을 가져오지 못했어요</h1>
-          <Notice className="text-base leading-[26px]">{message}</Notice>
-          <p className="text-[15px] leading-6">연속 참여와 4주 기록은 그대로예요.</p>
-          <Button onClick={onRetry} className="lg:min-w-50">다시 시도</Button>
+      <div role="alert" className={`flex flex-1 flex-col justify-center gap-4.5 pb-24 lg:justify-start lg:pb-0 ${PAD}`}>
+        <Mug mood="soft" className="w-26 lg:w-28" />
+        <div className="flex flex-col gap-1.5 leading-6.5">
+          <h1 className={TITLE}>질문을 가져오지 못했어요</h1>
+          <p className="text-body">{message}</p>
+          <p className="text-sub">연속 참여와 기록은 그대로예요.</p>
         </div>
-      </section>
+        <Button onClick={onRetry} className="mt-1 h-13.5 rounded-button px-5.5 text-[17px] lg:min-w-40 lg:self-start">다시 시도</Button>
+      </div>
     </Shell>
   )
 }
@@ -130,29 +136,34 @@ export function AnswerScreen({ question, value, onChange, onSubmit, onDontKnow, 
   const compact = keyboard !== null
   const empty = value.trim() === ''
   useEffect(() => { if (!compact) setExpanded(false) }, [compact])
+  const round = 'h-12 rounded-full px-6 text-[17px]'
 
   return (
-    <div className={compact ? 'fixed inset-x-0 z-20 bg-paper' : ''} style={compact ? { top: keyboard.top, height: keyboard.height } : undefined}>
+    <div className={compact ? 'fixed inset-x-0 z-20 bg-white' : ''} style={compact ? { top: keyboard.top, height: keyboard.height } : undefined}>
       <Shell {...props} compact={compact}>
-        <section className="flex min-h-0 flex-1 flex-col bg-paper">
-          {!compact && <SheetHead progress={props.progress} />}
-          {compact ? (
-            <button
-              type="button"
-              aria-expanded={expanded}
-              onPointerDown={(e) => e.preventDefault()}
-              onClick={() => setExpanded(!expanded)}
-              className="flex shrink-0 items-center gap-3 border-b-[1.5px] border-pine px-4.5 py-2.5 text-left"
-            >
-              <span className="font-serif text-[38px] leading-12 font-bold tracking-[-0.05em] text-pine">{props.progress.today.getDate()}</span>
-              <span className={`min-w-0 flex-1 font-serif text-[15px] leading-6 font-semibold tracking-[-0.02em] ${expanded ? 'max-h-36 overflow-y-auto' : 'line-clamp-2'}`}>{question}</span>
-              <span className="shrink-0 text-sm font-bold text-pine">{expanded ? '접기' : '펼치기'}</span>
+        {compact ? (
+          <div className="flex shrink-0 items-center gap-2.5 py-2.5 pr-2 pl-4">
+            <Mug className="w-9" />
+            <p className={`min-w-0 flex-1 text-[15px] leading-5.5 font-semibold ${expanded ? 'max-h-33 overflow-y-auto' : 'line-clamp-2'}`}>{question}</p>
+            <button type="button" aria-expanded={expanded} onPointerDown={(e) => e.preventDefault()} onClick={() => setExpanded(!expanded)} className="h-11 shrink-0 rounded-full px-3 text-[15px] font-bold text-brand">
+              {expanded ? '접기' : '펼치기'}
             </button>
-          ) : (
-            <Question className={`py-4.5 lg:pt-9 lg:pb-7 ${PAD}`}>{question}</Question>
-          )}
-          <div className={`flex min-h-0 flex-1 flex-col lg:flex-none ${PAD} ${compact ? 'pt-2.5' : ''}`}>
-            <label htmlFor={id} className="mb-2 self-start text-sm leading-6 font-bold text-pine">내 답변</label>
+          </div>
+        ) : (
+          <div className="px-5 pt-3.5 pb-6 lg:flex lg:gap-4 lg:px-0 lg:pt-0 lg:pb-7">
+            <Mug className="hidden w-13 self-start lg:block" />
+            <div className="flex flex-col gap-3.5 lg:flex-col-reverse lg:gap-2.5 lg:pt-1">
+              <div className="flex items-center gap-3"><Mug className="w-12 lg:hidden" /><Tags progress={props.progress} /></div>
+              <h1 className="text-question font-bold tracking-[-0.02em] lg:text-question-lg">{question}</h1>
+            </div>
+          </div>
+        )}
+        <div className={`flex min-h-0 flex-1 flex-col lg:flex-none ${compact ? 'px-3 pb-2.5' : 'px-4 pb-4 lg:px-0'}`}>
+          <div className="flex min-h-0 flex-1 flex-col rounded-card border-2 border-line pt-4 pr-3 pb-3 pl-5 transition-colors focus-within:border-brand">
+            <div className="flex flex-wrap justify-between gap-x-3 pr-2 text-sm leading-5 text-sub">
+              <label htmlFor={id} className="font-semibold text-body">내 답변</label>
+              <span>하루 한 번만 낼 수 있어요</span>
+            </div>
             <textarea
               id={id}
               value={value}
@@ -160,29 +171,26 @@ export function AnswerScreen({ question, value, onChange, onSubmit, onDontKnow, 
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.nativeEvent.isComposing && !empty) onSubmit()
               }}
-              placeholder="아는 만큼만 써도 괜찮아요"
-              className={`ruled field-sizing-content w-full flex-1 resize-none rounded-[2px] text-answer caret-pen placeholder:text-future lg:max-h-[60dvh] lg:min-h-80 lg:text-[17px] ${compact ? 'min-h-0' : 'min-h-40'}`}
+              placeholder="아는 만큼만 편하게 써보세요"
+              className={`mt-1.5 field-sizing-content w-full flex-1 resize-none pr-2 text-[17px] leading-7 caret-brand outline-none placeholder:text-sub lg:max-h-[56dvh] lg:min-h-65 ${compact ? 'min-h-0' : 'min-h-50'}`}
             />
+            {error && !compact && <Notice title="채점하지 못했어요" className="mt-2.5 mr-2 -ml-2">{error} 답변은 그대로 남아 있어요.</Notice>}
+            <div className={`mt-2.5 -ml-2.5 flex items-center ${error && !empty ? 'justify-end' : 'justify-between'}`}>
+              {error ? (
+                <>
+                  {/* 빈 칸에서 "모르겠어요"를 눌러 실패했을 때도 다시 보낼 수 있어야 한다 */}
+                  {empty && <Button variant="text" onClick={onDontKnow} className="h-12 rounded-full px-3 text-base">모르겠어요</Button>}
+                  <Button onClick={onSubmit} disabled={empty} className={round}>다시 보내기</Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="text" onClick={onDontKnow} className="h-12 rounded-full px-3 text-base">모르겠어요</Button>
+                  <Button onClick={onSubmit} disabled={empty} className={round}>제출하기</Button>
+                </>
+              )}
+            </div>
           </div>
-          {error ? (
-            <div className={`flex flex-col gap-2.5 pt-4 pb-4.5 lg:gap-3 lg:pt-5 lg:pb-10 ${PAD}`}>
-              {!compact && <div role="alert"><Notice title="채점하지 못했어요"><span>{error}</span><span>답변은 그대로 남아 있어요.</span></Notice></div>}
-              <div className="flex gap-2">
-                {/* 빈 칸에서 "모르겠어요"를 눌러 실패했을 때도 다시 보낼 수 있어야 한다 */}
-                {empty && <Button variant="secondary" onClick={onDontKnow}>모르겠어요</Button>}
-                <Button onClick={onSubmit} disabled={empty} className="flex-1 lg:min-w-50 lg:flex-none">답변 다시 보내기</Button>
-              </div>
-            </div>
-          ) : (
-            <div className={`flex flex-col gap-2 ${compact ? 'py-2.5' : 'pt-3 pb-4.5 lg:pb-10'} ${PAD}`}>
-              {!compact && <p className="text-sm leading-5 text-sub">하루 한 번만 제출할 수 있어요</p>}
-              <div className="flex gap-2">
-                <Button variant="secondary" onClick={onDontKnow} className={compact ? 'h-12' : ''}>모르겠어요</Button>
-                <Button onClick={onSubmit} disabled={empty} className={`flex-1 lg:min-w-50 lg:flex-none ${compact ? 'h-12' : ''}`}>답변 제출</Button>
-              </div>
-            </div>
-          )}
-        </section>
+        </div>
       </Shell>
     </div>
   )
@@ -195,48 +203,52 @@ export function GradingScreen({ question, answer, startedAt, ...props }: MainPro
   useEffect(() => { status.current?.scrollIntoView({ block: 'nearest' }) }, [])
   return (
     <Shell {...props}>
-      <section className="flex-1 bg-paper lg:flex-none">
-        <SheetHead progress={props.progress} />
-        <Question className={`py-4.5 lg:pt-9 lg:pb-7 ${PAD}`}>{question}</Question>
-        <div className={`pb-5.5 lg:pb-10 ${PAD}`}>
-          <h2 className="text-sm leading-6 font-bold text-pine">내 답변</h2>
-          <p className="ruled text-answer whitespace-pre-line lg:text-[17px]">{answer}</p>
+      <div className={`flex flex-col gap-6 pt-3.5 pb-10 lg:gap-7 lg:pt-0 ${PAD}`}>
+        <div className="flex gap-3 lg:gap-4">
+          <Mug className="w-10.5 self-start lg:w-13" />
+          <h1 className="pt-0.5 text-[17px] leading-[27px] font-bold tracking-[-0.02em]">{question}</h1>
         </div>
-      </section>
-      <div ref={status} className={`-mt-1 flex animate-fade flex-col gap-2 bg-pale pt-4.5 pb-5.5 lg:mt-0 ${PAD}`}>
-        <div role="status" className="contents">
-          <h2 className="font-serif text-xl leading-[30px] font-bold text-pine">답변을 채점하고 있어요</h2>
-          <PenLine />
-          <p className="text-[15px] leading-6">{seconds > 20 ? '평소보다 조금 더 걸리고 있어요' : '보통 10~20초 걸려요'}</p>
+        <p className="max-w-75 self-end rounded-[22px] rounded-br-md bg-brand-soft px-4.5 py-3.5 leading-6.5 whitespace-pre-line lg:max-w-[82%]">
+          <span className="sr-only">내 답변: </span>{answer}
+        </p>
+        <div ref={status} className="mt-3 flex animate-fade scroll-mb-10 items-end gap-4 lg:mt-0">
+          <Mug mood="read" steam className="w-23 lg:w-26" />
+          <div className="pb-1.5">
+            <div role="status">
+              <h2 className="text-xl leading-7.5 font-bold tracking-[-0.02em] lg:text-[22px]">답변을 읽고 있어요</h2>
+              <p className="text-note text-sub">{seconds > 20 ? '평소보다 조금 더 걸리네요' : '보통 10~20초 걸려요'}</p>
+            </div>
+            <p aria-hidden className="text-note font-semibold text-brand tabular-nums">{seconds}초째</p>
+          </div>
         </div>
-        <p aria-hidden className="-mt-8 self-end text-[15px] leading-6 text-sub tabular-nums">{seconds}초 지남</p>
       </div>
-      <div className="hidden flex-1 bg-paper lg:block" />
     </Shell>
   )
 }
 
-const FollowUp = ({ text }: { text: string }) => (
-  <section className={`flex flex-col gap-2.5 bg-pine pt-5.5 pb-6 text-paper ${PAD}`}>
-    <h2 className="text-label font-bold text-mint">혼자 생각해볼 꼬리질문</h2>
-    <p className="font-serif text-follow font-medium tracking-[-0.02em] lg:text-follow-lg">{text}</p>
-    <p className="text-note text-mint">답변은 제출하지 않아요. 머릿속으로 설명해보세요.</p>
-  </section>
-)
-const Encouragement = ({ text }: { text: string }) => (
-  <section className={`flex flex-col gap-2 bg-pale pt-5.5 pb-6 ${PAD}`}>
-    <Label>면접관의 한마디</Label>
-    <p className="font-serif text-follow font-semibold tracking-[-0.02em] lg:text-follow-lg">{text}</p>
-  </section>
-)
+function HighlightCard({ label, text, note, tone }: { label: string; text: string; note?: string; tone: 'brand' | 'warm' }) {
+  return (
+    <section className={`flex flex-col gap-2 rounded-card px-5 py-5.5 lg:px-7 lg:py-6.5 ${tone === 'brand' ? 'bg-brand-soft' : 'bg-warm-soft'}`}>
+      <h2 className={`text-[15px] leading-5.5 font-bold ${tone === 'brand' ? 'text-brand' : 'text-warm'}`}>{label}</h2>
+      <p className="text-lg leading-[29px] font-semibold tracking-[-0.01em] text-pretty lg:text-[19px] lg:leading-[31px]">{text}</p>
+      {note && <p className="text-note text-body">{note}</p>}
+    </section>
+  )
+}
+const FOLLOW_NOTE = '답은 보내지 않아요. 머릿속으로 설명해보세요.'
 const Closing = ({ feedback }: { feedback: Feedback }) => (
   <>
-    {feedback.followUp && <FollowUp text={feedback.followUp} />}
-    {feedback.encouragement && <Encouragement text={feedback.encouragement} />}
+    {feedback.followUp && <HighlightCard tone="brand" label="혼자 생각해볼 꼬리질문" text={feedback.followUp} note={FOLLOW_NOTE} />}
+    {feedback.encouragement && <HighlightCard tone="warm" label="선배의 한마디" text={feedback.encouragement} />}
   </>
 )
+const MyAnswer = ({ children }: { children: ReactNode }) => <p className="text-base leading-6.5 whitespace-pre-line text-body">{children}</p>
 
-const RESULT_TEXT: Record<Result, string> = { correct: '정답', incorrect: '오답', unknown: '모르겠어요' }
+const VERDICT: Record<Result, [string, string]> = {
+  correct: ['정답이에요', '핵심을 잘 짚었어요'],
+  incorrect: ['아쉽지만 오답이에요', '해설을 읽어두면 다음엔 맞힐 수 있어요'],
+  unknown: ['괜찮아요, 같이 봐요', '모르겠어요로 냈어요. 오늘도 참여예요'],
+}
 
 export interface AnsweredProps extends MainProps {
   question: string
@@ -245,49 +257,42 @@ export interface AnsweredProps extends MainProps {
 }
 
 /* B-4, B-5. 막 채점이 끝난 화면. progress에는 오늘 결과가 반영된 값을 넘깁니다. */
-export function ResultScreen({ question, answer, feedback, levelMessage, ...props }: AnsweredProps & { /** "구현 자료"의 참여와 난이도 문구 */ levelMessage: string }) {
+export function ResultScreen({ question, answer, feedback, levelMessage, ...props }: AnsweredProps & { /** README의 levelMessage 문구 */ levelMessage: string }) {
   const { today, streak, history } = props.progress
   const { result } = feedback
-  const mobileHeading = useRef<HTMLHeadingElement>(null)
-  const desktopHeading = useRef<HTMLHeadingElement>(null)
+  const ok = result === 'correct'
+  const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     window.scrollTo(0, 0)
-    const heading = [mobileHeading, desktopHeading].find((r) => r.current?.offsetParent)
-    heading?.current?.focus({ preventScroll: true })
+    heading.current?.focus({ preventScroll: true })
   }, [])
-  const color = result === 'correct' ? 'text-pen' : 'text-pine'
-  const wrote = result !== 'unknown'
-  const [wide] = useState(() => window.matchMedia('(min-width: 1024px)').matches)
-
   return (
-    <Shell {...props} result={result} animate stack={false}>
-      <section className="flex animate-fade flex-col bg-paper lg:flex-1">
-        <div className="flex items-center justify-between gap-2 border-b-[1.5px] border-pine py-3.5 pr-4.5 pl-2.5 lg:hidden">
-          <MarkedDate date={today.getDate()} result={result} animate />
-          <div className="flex flex-col gap-0.5 text-right">
-            <h2 ref={mobileHeading} tabIndex={-1} className={`font-serif font-bold tracking-[-0.03em] outline-none ${wrote ? 'text-verdict' : 'text-[25px] leading-11'} ${color}`}>{RESULT_TEXT[result]}</h2>
-            <p className="text-[15px] leading-[23px] font-medium text-pine">{today.getMonth() + 1}월 {today.getDate()}일 {weekdayName(today)}<br />{streak}일 연속 참여</p>
+    <Shell {...props}>
+      <div className={`flex flex-col gap-6.5 pt-2.5 pb-10 lg:gap-7 lg:pt-0 ${PAD}`}>
+        <div className="flex items-center gap-3.5 lg:gap-4.5">
+          <Mug mood={ok ? 'happy' : 'soft'} className="w-18 animate-pop lg:w-22" />
+          <div className="flex flex-col gap-1">
+            <h1 ref={heading} tabIndex={-1} className={`flex items-center gap-2 outline-none ${TITLE} ${ok ? 'text-brand' : 'text-warm'}`}>
+              <span className={`flex size-6.5 shrink-0 items-center justify-center rounded-full text-white ${ok ? 'bg-brand' : 'bg-warm'}`}>{ok ? <CheckIcon /> : <TriangleIcon />}</span>
+              {VERDICT[result][0]}
+            </h1>
+            <p className="text-sub">{VERDICT[result][1]}</p>
           </div>
         </div>
-        <div className="mx-12 mt-9 hidden flex-wrap items-baseline justify-between gap-x-5 gap-y-1 border-b-[1.5px] border-pine pb-5 lg:flex">
-          <h2 ref={desktopHeading} tabIndex={-1} className={`font-serif text-verdict-lg font-bold tracking-[-0.03em] outline-none ${color}`}>{RESULT_TEXT[result]}</h2>
-          <p className="text-[15px] leading-6">{levelMessage}</p>
-        </div>
-        <div className={`flex flex-col gap-2 pt-5 pb-6 lg:gap-2.5 lg:pb-7 ${PAD}`}>
-          <Question className="mb-1.5 lg:mb-2.5">{question}</Question>
-          <Label>{result === 'correct' ? '피드백' : '정답 해설'}</Label>
+        <section className="animate-fade">
+          <h2 className="mb-1.5 text-[15px] leading-5.5 font-bold">{question}</h2>
           <FeedbackText text={feedback.feedback} />
-        </div>
-        {wrote && <div className={PAD}><Fold title="내가 쓴 답변" open={wide}><p className="text-base leading-7 whitespace-pre-line lg:text-[17px] lg:leading-[30px]">{answer}</p></Fold></div>}
-      </section>
-      <Closing feedback={feedback} />
-      <section className="flex flex-col gap-3.5 bg-paper px-4.5 pt-5.5 pb-5 lg:hidden">
-        <div className="flex flex-col gap-1">
-          <h2 className="font-serif text-xl leading-[30px] font-bold text-pine">지난 4주</h2>
-          <p className="text-[15px] leading-6">{levelMessage}</p>
-        </div>
-        <FourWeeks today={today} history={history} />
-      </section>
+        </section>
+        <Closing feedback={feedback} />
+        {result !== 'unknown' && <Fold title="내가 쓴 답변"><MyAnswer>{answer}</MyAnswer></Fold>}
+        <section className="flex flex-col gap-4.5 pt-2 lg:pt-0">
+          <div>
+            <h2 className="mb-1 text-[22px] leading-8 font-extrabold tracking-[-0.02em] lg:hidden">{streak}일 연속으로 답했어요</h2>
+            <p className="leading-[25px] text-sub">{levelMessage}</p>
+          </div>
+          <div className="lg:hidden"><ThisWeek today={today} history={history} /></div>
+        </section>
+      </div>
     </Shell>
   )
 }
@@ -295,29 +300,24 @@ export function ResultScreen({ question, answer, feedback, levelMessage, ...prop
 /* B-6. 완료 후 재방문. 새로고침하거나 같은 날 다시 왔을 때 */
 export function DoneScreen({ question, answer, feedback, ...props }: AnsweredProps) {
   const { today, streak, history } = props.progress
-  const tomorrow = addDays(today, 1)
   return (
-    <Shell {...props} result={feedback.result} stack={false}>
-      <section className="flex flex-col bg-paper lg:flex-1">
-        <div className="flex flex-col items-center gap-1.5 border-b-[1.5px] border-pine px-4.5 pt-4.5 pb-5 text-center lg:mx-12 lg:mt-9 lg:items-start lg:px-0 lg:pt-0 lg:pb-7 lg:text-left">
-          <div className="lg:hidden"><MarkedDate date={today.getDate()} result={feedback.result} /></div>
-          <h1 className="font-serif text-[29px] leading-[42px] font-bold tracking-[-0.03em] text-pine lg:text-[44px] lg:leading-[60px]">{streak === 1 ? '오늘 첫날을 채웠어요' : `${streak}일째 이어왔어요`}</h1>
-          <p className="text-base leading-[26px] lg:text-lg lg:leading-[30px]">오늘 면접은 끝났습니다. 내일 새 질문이 열려요.</p>
-          <div className="mt-2.5 w-full lg:hidden"><ThisWeek today={today} history={history} /></div>
+    <Shell {...props}>
+      <div className={`flex flex-col gap-7 pt-5 pb-8 lg:pt-0 ${PAD}`}>
+        <div className="flex flex-col items-center gap-3.5 text-center lg:flex-row lg:gap-6 lg:text-left">
+          <Mug mood="happy" className="w-29 lg:w-30" />
+          <div>
+            <h1 className="text-[27px] leading-[38px] font-extrabold tracking-[-0.03em] lg:text-[32px] lg:leading-[45px]">오늘 면접 끝!<br />{streak <= 1 ? '첫날을 채웠어요' : `${streak}일 연속으로 답했어요`}</h1>
+            <p className="mt-1.5 leading-[25px] text-sub">내일 새 질문으로 만나요</p>
+          </div>
         </div>
-        <div className={`flex flex-col gap-1.5 pt-5 pb-4.5 lg:pt-7 lg:pb-6 ${PAD}`}>
-          <Label>오늘의 질문</Label>
-          <p className="font-serif text-question font-semibold tracking-[-0.02em] lg:text-question-lg">{question}</p>
-        </div>
-        <div className={PAD}>
-          <Fold title={feedback.result === 'correct' ? '받은 피드백' : '정답 해설'} open><FeedbackText text={feedback.feedback} /></Fold>
-          {feedback.result !== 'unknown' && answer && <Fold title="내가 쓴 답변"><p className="text-base leading-7 whitespace-pre-line lg:text-[17px] lg:leading-[30px]">{answer}</p></Fold>}
-        </div>
-      </section>
-      <Closing feedback={feedback} />
-      <div className="mx-1 flex items-center gap-3.5 bg-paper px-4.5 py-3.5 lg:mx-0 lg:px-12 lg:py-5.5">
-        <span className="font-serif text-[32px] leading-11 font-bold tracking-[-0.05em] text-sub lg:text-[40px]">{tomorrow.getDate()}</span>
-        <p className="text-[15px] leading-6"><strong className="font-bold">내일의 질문</strong><br />{tomorrow.getMonth() + 1}월 {tomorrow.getDate()}일 {weekdayName(tomorrow)}에 열려요</p>
+        <div className="lg:hidden"><ThisWeek today={today} history={history} /></div>
+        <section className="flex flex-col gap-2.5">
+          <h2 className="mb-1 text-lg leading-7 font-bold lg:text-xl lg:leading-7.5">{question}</h2>
+          <Fold large open title={feedback.result === 'correct' ? '받은 피드백' : '정답 해설'}><FeedbackText text={feedback.feedback} /></Fold>
+          {feedback.followUp && <Fold large title="꼬리질문"><FeedbackText text={feedback.followUp} /><p className="mt-1.5 text-note text-sub">{FOLLOW_NOTE}</p></Fold>}
+          {feedback.encouragement && <Fold large title="선배의 한마디"><FeedbackText text={feedback.encouragement} /></Fold>}
+          {feedback.result !== 'unknown' && answer && <Fold large title="내가 쓴 답변"><MyAnswer>{answer}</MyAnswer></Fold>}
+        </section>
       </div>
     </Shell>
   )
@@ -327,33 +327,34 @@ export function DoneScreen({ question, answer, feedback, ...props }: AnsweredPro
 export function RecoveryScreen({ onImport, onReset, importFailed }: { onImport: (file: File) => void; onReset: () => void; importFailed?: boolean }) {
   const [confirming, setConfirming] = useState(false)
   const picker = useFilePicker(onImport)
+  const half = 'h-13 rounded-button px-3 text-base'
   return (
-    <div className="mx-auto flex min-h-dvh max-w-166 flex-col px-3 pb-3.5 lg:max-w-302 lg:px-6">
-      <header className="flex h-14 items-center pl-2 lg:h-20 lg:pl-0"><div className="font-serif text-xl font-bold text-pine lg:text-[26px]">잇터뷰</div></header>
-      <div className="flex flex-1 flex-col lg:mx-auto lg:mt-6 lg:w-180 lg:flex-none">
-        <main className="flex flex-1 flex-col gap-5 border-t-14 border-pine bg-paper px-4.5 pt-7 pb-6.5 lg:gap-6 lg:border-t-18 lg:px-12 lg:pt-11 lg:pb-12">
-          <div className="flex flex-col gap-3">
-            <h1 className="font-serif text-[25px] leading-[38px] font-bold tracking-[-0.03em] text-pine lg:text-[34px] lg:leading-[50px]">저장된 기록을 열 수 없어요</h1>
-            <p className="text-[17px] leading-[29px]">이 브라우저에 저장된 기록이 손상됐어요. 백업 파일이 있다면 저장했던 때의 기록으로 되돌릴 수 있어요.</p>
+    <div className="mx-auto max-w-160 pb-10 lg:max-w-[1128px] lg:px-6">
+      <header className="flex h-15 items-center px-5 lg:h-19 lg:px-0"><Logo /></header>
+      <main className="flex flex-col gap-5 p-5 lg:mx-auto lg:mt-7 lg:max-w-140 lg:gap-6 lg:p-0">
+        <Mug mood="soft" className="w-25 lg:w-30" />
+        <div className="flex flex-col gap-1.5">
+          <h1 className={TITLE}>저장된 기록을 열 수 없어요</h1>
+          <p className="leading-6.5 text-body">이 브라우저에 저장된 기록이 손상됐어요. 백업 파일이 있다면 저장했던 때로 되돌릴 수 있어요.</p>
+        </div>
+        <Button onClick={picker.open} className={`lg:min-w-55 lg:self-start ${WIDE_BUTTON}`}>백업 불러오기</Button>
+        {picker.input}
+        {importFailed && <ImportError />}
+        <section className="mt-2 flex flex-col gap-3.5 rounded-card bg-warm-soft p-5">
+          <div>
+            <h2 className="mb-1 font-bold text-warm">백업 파일이 없다면</h2>
+            <p className="leading-6.5"><strong className="font-bold">초기화하면 연속 참여, 난이도, 4주 기록이 모두 지워져요.</strong> 지운 기록은 되돌릴 수 없어요.</p>
           </div>
-          <Button onClick={picker.open} className="lg:min-w-60 lg:self-start">백업 불러오기</Button>
-          {picker.input}
-          {importFailed && <div role="alert"><Notice title="백업을 불러오지 못했어요">잇터뷰에서 저장한 백업 파일인지 확인해주세요.</Notice></div>}
-          <section className="mt-2 flex flex-col gap-3.5 border-t-[1.5px] border-pine pt-6">
-            <h2 className="text-[17px] leading-[26px] font-bold">백업 파일이 없다면</h2>
-            <Notice><p className="text-base leading-[26px]"><strong className="font-bold">초기화하면 연속 참여, 난이도, 4주 기록이 모두 지워져요.</strong> 지운 기록은 되돌릴 수 없어요.</p></Notice>
-            <Button variant="dangerOutline" onClick={() => setConfirming(true)} className="lg:self-start">초기화하고 다시 시작하기</Button>
-          </section>
-        </main>
-        <PageStack />
-      </div>
-      <Modal open={confirming} onClose={() => setConfirming(false)} label="기록을 모두 지울까요?" className="m-auto w-[calc(100%-32px)] max-w-110 rounded-sheet bg-paper">
-        <div className="flex flex-col gap-3 px-5.5 pt-6.5 pb-5.5">
-          <h2 className="font-serif text-[23px] leading-[34px] font-bold tracking-[-0.02em]">기록을 모두 지울까요?</h2>
-          <p className="text-base leading-[27px]">연속 참여, 난이도, 4주 기록이 지워지고 처음 화면부터 다시 시작해요. 되돌릴 수 없어요.</p>
-          <div className="mt-2 flex gap-2">
-            <Button variant="secondary" autoFocus onClick={() => setConfirming(false)} className="flex-1">취소</Button>
-            <Button variant="danger" onClick={onReset} className="flex-2">지우고 다시 시작하기</Button>
+          <Button variant="dangerSoft" onClick={() => setConfirming(true)} className="h-13 rounded-button px-5 text-base lg:self-start">초기화하고 다시 시작하기</Button>
+        </section>
+      </main>
+      <Modal open={confirming} onClose={() => setConfirming(false)} label="기록을 모두 지울까요?" className="m-auto w-[calc(100%-40px)] max-w-100 rounded-panel open:animate-fade">
+        <div className="flex flex-col gap-2 px-5 pt-7 pb-5">
+          <h2 className="text-[21px] leading-[31px] font-extrabold tracking-[-0.02em]">기록을 모두 지울까요?</h2>
+          <p className="leading-6.5 text-body">연속 참여, 난이도, 4주 기록이 지워지고 처음부터 다시 시작해요. 되돌릴 수 없어요.</p>
+          <div className="mt-3.5 flex gap-2">
+            <Button variant="secondary" autoFocus onClick={() => setConfirming(false)} className={`flex-1 ${half}`}>취소</Button>
+            <Button variant="danger" onClick={onReset} className={`flex-2 ${half}`}>지우고 다시 시작하기</Button>
           </div>
         </div>
       </Modal>

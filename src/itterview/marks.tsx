@@ -1,84 +1,63 @@
 import type { ReactNode } from 'react'
-import { dayLabel, lastFourWeeks, WEEKDAYS, type Day } from './calendar'
-import type { History, Result } from './types'
+import { dayLabel, lastFourWeeks, WEEKDAYS, type Day, type DayState } from './calendar'
+import type { History, Level } from './types'
+import { CheckIcon, TriangleIcon } from './ui'
 
-const CELL = 'absolute inset-0 size-10 fill-none'
-
-function CellMark({ state }: { state: Day['state'] }) {
-  const pen = { viewBox: '0 0 40 40', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', className: `${CELL} stroke-pen`, 'aria-hidden': true } as const
-  if (state === 'correct') return <svg {...pen}><path d="M25 4C13 1 4 9 4 20C4 31 12 37 21 36C31 35 37 28 36 19C35 9 28 3 18 5" /></svg>
-  if (state === 'incorrect') return <svg {...pen}><path d="M20 2L38 35H2Z" /></svg>
-  if (state === 'missed') return <svg {...pen} strokeWidth={2} className={`${CELL} stroke-sub`}><path d="M15 32h10" /></svg>
-  if (state === 'today') return <span className="absolute inset-1 rounded-sheet bg-pine" />
-  return null
+const STYLE: Record<DayState, [string, ReactNode]> = {
+  correct: ['bg-brand text-white', <CheckIcon key="c" />],
+  incorrect: ['bg-warm-mark text-warm', <TriangleIcon key="t" />],
+  missed: ['bg-fill-strong', <span key="m" className="h-[3px] w-2 rounded-full bg-sub" />],
+  today: ['border-2 border-brand bg-white', <span key="d" className="size-2 rounded-full bg-brand" />],
+  future: ['border-2 border-dashed border-[#c3ccc7]', null],
 }
 
-export function DayCell({ day }: { day: Day }) {
-  const color = day.state === 'today' ? 'text-paper' : day.state === 'future' ? 'text-future' : day.state === 'missed' ? 'text-sub' : ''
-  return (
-    <div role="img" aria-label={dayLabel(day)} className={`relative flex size-10 items-center justify-center text-[15px] ${day.isToday ? 'font-bold' : 'font-medium'} ${color}`}>
-      <CellMark state={day.state} />
-      <span className={`relative ${day.state === 'incorrect' ? 'top-[5px]' : ''}`}>{day.date.getDate()}</span>
-    </div>
-  )
+function Dot({ state, className }: { state: DayState; className: string }) {
+  const [style, mark] = STYLE[state]
+  return <span className={`flex items-center justify-center rounded-full ${style} ${className}`}>{mark}</span>
 }
+const DayDot = ({ day, className }: { day: Day; className: string }) => <div role="img" aria-label={dayLabel(day)}><Dot state={day.state} className={className} /></div>
 
 export function FourWeeks({ today, history }: { today: Date; history: History }) {
-  const days = lastFourWeeks(today, history)
   return (
-    <div className="flex flex-col gap-3">
-      <div aria-hidden className="grid grid-cols-7 justify-items-center text-[13px] leading-5 text-sub">
-        {WEEKDAYS.map((d) => <span key={d}>{d}</span>)}
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-7 justify-items-center gap-y-1.5">
+        {WEEKDAYS.map((d) => <span key={d} aria-hidden className="text-[13px] leading-5 text-sub">{d}</span>)}
+        {lastFourWeeks(today, history).map((d) => <DayDot key={d.date.getTime()} day={d} className="size-8" />)}
       </div>
-      <div className="grid grid-cols-7 justify-items-center gap-y-1">
-        {days.map((d) => <DayCell key={d.date.getTime()} day={d} />)}
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm leading-5.5 text-body">
+        {([['correct', '정답'], ['incorrect', '오답'], ['missed', '쉰 날'], ['future', '아직']] as const).map(([state, text]) => (
+          <span key={state} className="flex items-center gap-1.5"><Dot state={state} className="size-5 [&>svg]:size-3" />{text}</span>
+        ))}
       </div>
-      <Legend showToday={days.some((d) => d.state === 'today')} />
     </div>
   )
 }
 
 export function ThisWeek({ today, history }: { today: Date; history: History }) {
   return (
-    <div className="grid w-full grid-cols-7 justify-items-center">
-      {lastFourWeeks(today, history).slice(21).map((d) => <DayCell key={d.date.getTime()} day={d} />)}
+    <div className="grid grid-cols-7 justify-items-center">
+      {lastFourWeeks(today, history).slice(21).map((d, i) => (
+        <div key={d.date.getTime()} className="flex flex-col items-center gap-1.5">
+          <span aria-hidden className={`text-[13px] leading-4.5 ${d.isToday ? 'font-bold' : 'font-medium text-sub'}`}>{WEEKDAYS[i]}</span>
+          <DayDot day={d} className="size-9" />
+        </div>
+      ))}
     </div>
   )
 }
 
-function Legend({ showToday }: { showToday: boolean }) {
-  const icon = 'size-3.5 fill-none stroke-2'
-  const item = (mark: ReactNode, text: string) => <span className="flex items-center gap-1.5">{mark}{text}</span>
-  return (
-    <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-note">
-      {item(<svg viewBox="0 0 14 14" className={`${icon} stroke-pen`} aria-hidden><circle cx="7" cy="7" r="5.5" /></svg>, '정답')}
-      {item(<svg viewBox="0 0 14 14" className={`${icon} stroke-pen`} strokeLinejoin="round" aria-hidden><path d="M7 1.5L13 12.5H1Z" /></svg>, '오답')}
-      {item(<svg viewBox="0 0 14 14" className={`${icon} stroke-sub`} strokeLinecap="round" aria-hidden><path d="M2 7h10" /></svg>, '미참여')}
-      {showToday && item(<span className="size-3.5 rounded-[3px] bg-pine" />, '오늘')}
-      <span className="text-future">표시 없음: 아직</span>
-    </div>
-  )
-}
+const LEVELS: Level[] = ['기초', '보통', '심화']
 
-/** 채점 표시가 그려진 큰 날짜. animate는 결과가 막 도착했을 때만 켭니다. */
-export function MarkedDate({ date, result, animate = false }: { date: number; result: Result; animate?: boolean }) {
-  const path = `pen-stroke stroke-pen ${animate ? 'animate-mark' : ''}`
-  const text = 'font-serif font-bold tracking-[-0.05em] text-pine'
-  if (result === 'correct')
-    return (
-      <div className="relative flex h-[140px] w-44 shrink-0 items-center justify-center">
-        <span className={`${text} text-[100px] leading-[100px]`}>{date}</span>
-        <svg viewBox="0 0 176 140" strokeWidth="5" className="absolute inset-0 fill-none" aria-hidden>
-          <path pathLength={1} className={path} d="M112 9C66 -1 12 20 7 66C3 110 46 134 92 133C140 131 170 104 168 66C166 30 132 8 84 13" />
-        </svg>
-      </div>
-    )
+export function LevelBar({ level }: { level: Level }) {
+  const now = LEVELS.indexOf(level)
   return (
-    <div className="relative flex h-[146px] w-44 shrink-0 items-end justify-center pb-3.5">
-      <span className={`${text} text-[74px] leading-[74px]`}>{date}</span>
-      <svg viewBox="0 0 176 146" strokeWidth="5" strokeLinejoin="round" className="absolute inset-0 fill-none" aria-hidden>
-        <path pathLength={1} className={path} d="M90 5L172 138C120 141 60 140 5 139C30 96 60 48 93 4" />
-      </svg>
+    <div role="img" aria-label={`난이도 세 단계 중 ${level}`} className="flex gap-1.5">
+      {LEVELS.map((l, i) => (
+        <div key={l} className="flex flex-1 flex-col gap-1.5">
+          <span className={`h-2 rounded-full ${i <= now ? 'bg-brand' : 'bg-fill-strong'}`} />
+          <span className={`text-sm leading-5 ${i === now ? 'font-bold text-brand' : 'font-medium text-sub'}`}>{l}</span>
+        </div>
+      ))}
     </div>
   )
 }

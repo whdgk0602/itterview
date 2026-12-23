@@ -71,12 +71,13 @@ Vercel에 GitHub 저장소를 연결하고 `OPENROUTER_API_KEY`, `OPENROUTER_MOD
 ## 프로젝트 구조
 
 ```
-project004/
+itterview/
 ├── src/
 │   ├── itterview/                # 화면과 부품 (데이터를 props로만 받음)
 │   │   ├── screens.tsx           # 온보딩/분야 고르기/질문/답변/채점/결과/완료/복구 화면
 │   │   ├── layout.tsx            # 공통 틀, 참여 기록, 설정 메뉴
-│   │   ├── marks.tsx             # 4주 달력과 ○/△ 표시
+│   │   ├── marks.tsx             # 4주 달력, 이번 주 기록, 난이도 막대
+│   │   ├── Mug.tsx               # 머그 캐릭터 (SVG)
 │   │   ├── ui.tsx                # 버튼, 안내, 선택지, 대화상자
 │   │   └── calendar.ts           # 주 시작/분야 고르기/4주 기록 규칙
 │   ├── hooks/
@@ -91,7 +92,7 @@ project004/
 │   │   ├── streak.ts             # 스트릭 유예/리셋 계산
 │   │   ├── difficulty.ts         # 난이도 자동 조절 계산
 │   │   └── date.ts               # 로컬 날짜 포맷
-│   ├── theme.css                 # 디자인 토큰 (Tailwind CSS v4)
+│   ├── theme.css                 # 디자인 토큰과 글꼴 (Tailwind CSS v4, Pretendard)
 │   ├── App.tsx                   # 화면 전환(온보딩/복구/메인) 및 데이터 배선
 │   └── main.tsx
 ├── api/                          # Vercel Serverless Function (OpenRouter 프록시)
@@ -100,6 +101,7 @@ project004/
 │   └── _shared/
 │       ├── openrouter.ts         # OpenRouter 호출 공통 헬퍼 + 에러 처리
 │       └── aiResponseSchema.ts   # 구조화 JSON 응답 파싱/검증
+├── public/                       # 파비콘, 홈 화면 아이콘, 웹 매니페스트
 ├── types/index.ts                # 공용 타입 (AppState, HistoryEntry, API 요청/응답 등)
 ├── PRD.md                        # 기능 명세 및 정책 결정 사항
 ├── CLAUDE.md                     # 이 프로젝트에서 AI가 따라야 할 작업 규칙

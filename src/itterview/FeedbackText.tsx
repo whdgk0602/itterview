@@ -2,7 +2,7 @@ import { Fragment } from 'react'
 
 const inline = (text: string) =>
   text.split(/(\*\*[^*]+\*\*)/).map((part, i) =>
-    part.startsWith('**') && part.endsWith('**') && part.length > 4 ? <strong key={i} className="font-bold">{part.slice(2, -2)}</strong> : <Fragment key={i}>{part}</Fragment>,
+    part.startsWith('**') && part.endsWith('**') && part.length > 4 ? <strong key={i} className="font-bold text-ink">{part.slice(2, -2)}</strong> : <Fragment key={i}>{part}</Fragment>,
   )
 
 /**
@@ -21,7 +21,7 @@ export function FeedbackText({ text }: { text: string }) {
     } else blocks.push(line)
   }
   return (
-    <div className="flex flex-col gap-3.5 text-body lg:text-body-lg">
+    <div className="flex flex-col gap-3.5 text-read text-pretty text-body lg:text-read-lg">
       {blocks.map((b, i) =>
         Array.isArray(b) ? (
           <ul key={i} className="flex list-disc flex-col gap-2.5 pl-5">
