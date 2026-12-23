@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { FourWeeks, LevelBar } from './marks'
 import { Mug } from './Mug'
+import { PastRecord } from './record'
 import type { Progress } from './types'
 import { CloseIcon, Modal, Notice, SettingsIcon, useFilePicker } from './ui'
 
@@ -68,7 +69,7 @@ function SettingsMenu({ onExport, onImport, importFailed = false }: BackupAction
 }
 
 /** 모바일에서 연속 참여 버튼을 눌렀을 때 아래에서 올라오는 창 */
-function RecordSheet({ progress, open, onClose }: { progress: Progress; open: boolean; onClose: () => void }) {
+function RecordSheet({ progress, open, onClose, onPick }: { progress: Progress; open: boolean; onClose: () => void; onPick: (date: string) => void }) {
   return (
     <Modal open={open} onClose={onClose} label="참여 기록" className="mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-150 rounded-t-panel open:animate-sheet">
       <div className="flex flex-col gap-5.5 px-5 pt-3.5 pb-7">
@@ -76,7 +77,7 @@ function RecordSheet({ progress, open, onClose }: { progress: Progress; open: bo
           <h2 className="text-[22px] leading-8 font-extrabold tracking-[-0.02em]">{streakTitle(progress.streak)}</h2>
           <button type="button" aria-label="닫기" onClick={onClose} className="flex size-11 items-center justify-center rounded-full text-body hover:bg-fill"><CloseIcon /></button>
         </div>
-        <FourWeeks today={progress.today} history={progress.history} />
+        <FourWeeks today={progress.today} history={progress.history} onPick={onPick} />
         <p className="text-note text-sub">틀려도 참여로 세요. 하루는 쉬어도 이어지고, 이틀 연속 쉬면 다음 참여 때 1일부터 시작해요.</p>
         <div className="flex flex-col gap-3">
           <div><h2 className="text-[17px] leading-6.5 font-bold">지금 난이도</h2><p className="text-note text-sub">{LEVEL_RULE}</p></div>
@@ -87,12 +88,12 @@ function RecordSheet({ progress, open, onClose }: { progress: Progress; open: bo
   )
 }
 
-function DesktopAside({ progress }: { progress: Progress }) {
+function DesktopAside({ progress, onPick }: { progress: Progress; onPick: (date: string) => void }) {
   return (
     <aside aria-label="참여 기록" className="hidden w-[300px] shrink-0 flex-col gap-7 rounded-panel bg-fill px-6.5 py-7 lg:flex">
       <div className="flex flex-col gap-4">
         <div><h2 className="text-[22px] leading-8 font-extrabold tracking-[-0.02em]">{streakTitle(progress.streak)}</h2><p className="text-note text-sub">하루는 쉬어도 이어져요</p></div>
-        <FourWeeks today={progress.today} history={progress.history} />
+        <FourWeeks today={progress.today} history={progress.history} onPick={onPick} />
       </div>
       <div className="flex flex-col gap-3.5">
         <div><h2 className="text-[17px] leading-6.5 font-bold">지금 난이도</h2><p className="text-note text-sub">{LEVEL_RULE}</p></div>
@@ -105,6 +106,7 @@ function DesktopAside({ progress }: { progress: Progress }) {
 /** 메인 화면의 틀. compact는 모바일 키보드가 올라와 머리글을 숨길 때 켭니다. */
 export function Shell({ progress, backup, compact = false, children }: { progress: Progress; backup: BackupActions; compact?: boolean; children: ReactNode }) {
   const [recordOpen, setRecordOpen] = useState(false)
+  const [pastDate, setPastDate] = useState<string | null>(null)
   return (
     <div className={compact ? 'flex h-full flex-col' : 'mx-auto flex min-h-dvh max-w-160 flex-col lg:max-w-[1128px] lg:px-6 lg:pb-14'}>
       {!compact && (
@@ -120,9 +122,10 @@ export function Shell({ progress, backup, compact = false, children }: { progres
       )}
       <div className="flex min-h-0 flex-1 lg:flex-none lg:items-start lg:gap-14 lg:pt-7">
         <main className="flex min-w-0 flex-1 flex-col">{children}</main>
-        <DesktopAside progress={progress} />
+        <DesktopAside progress={progress} onPick={setPastDate} />
       </div>
-      <RecordSheet progress={progress} open={recordOpen} onClose={() => setRecordOpen(false)} />
+      <RecordSheet progress={progress} open={recordOpen} onClose={() => setRecordOpen(false)} onPick={setPastDate} />
+      <PastRecord records={progress.records} date={pastDate} onChange={setPastDate} onClose={() => setPastDate(null)} />
     </div>
   )
 }

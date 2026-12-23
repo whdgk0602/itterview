@@ -1,7 +1,7 @@
 import type { AppState, DifficultyLevel, HistoryEntry } from '../../types'
 import { formatLocalDate } from './date'
 import { visibleStreak } from './streak'
-import { CATEGORIES, type Category, type Feedback, type Progress, type Result } from '../itterview'
+import { CATEGORIES, type AnswerRecord, type Category, type Feedback, type Progress, type Result } from '../itterview'
 
 function toResult(entry: HistoryEntry): Result {
   if (entry.isUnknown) return 'unknown'
@@ -13,6 +13,10 @@ export function toCategory(focusTopic: string): Category | undefined {
   return CATEGORIES.find((c) => c === focusTopic)
 }
 
+function toRecord(entry: HistoryEntry): AnswerRecord {
+  return { date: entry.date, question: stripBold(entry.question), answer: entry.answer ?? '', feedback: toFeedback(entry) }
+}
+
 export function toProgress(state: AppState, today: Date): Progress {
   return {
     today,
@@ -20,6 +24,7 @@ export function toProgress(state: AppState, today: Date): Progress {
     level: state.userProfile.difficultyLevel,
     category: toCategory(state.userProfile.focusTopic),
     history: Object.fromEntries(state.history.map((entry) => [entry.date, toResult(entry)])),
+    records: state.history.map(toRecord).sort((a, b) => a.date.localeCompare(b.date)),
   }
 }
 

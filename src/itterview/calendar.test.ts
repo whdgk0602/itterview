@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dateKey, dayLabel, lastFourWeeks, needsCategoryPick, weekStart } from './calendar'
+import { dateKey, dayLabel, lastFourWeeks, needsCategoryPick, parseDateKey, weekStart } from './calendar'
 
 const day = (m: number, d: number, y = 2026) => new Date(y, m - 1, d, 23, 59)
 
@@ -14,6 +14,8 @@ describe('이번 주 분야 고르기', () => {
     expect(needsCategoryPick('2026-12-28', day(1, 3, 2027))).toBe(false)
   })
 })
+
+it('날짜 키를 기기 시간의 날짜로 되돌린다', () => expect(dateKey(parseDateKey('2026-01-05'))).toBe('2026-01-05'))
 
 describe('4주 기록', () => {
   const grid = lastFourWeeks(day(12, 22), { '2026-12-21': 'unknown', '2026-12-20': 'correct', '2026-12-18': 'correct' })

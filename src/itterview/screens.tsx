@@ -1,9 +1,10 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { FeedbackText } from './FeedbackText'
 import { useElapsedSeconds, useKeyboardViewport } from './hooks'
 import { Logo, Shell, type BackupActions } from './layout'
 import { ThisWeek } from './marks'
 import { Mug } from './Mug'
+import { AnsweredDetails, FOLLOW_NOTE, MyAnswer } from './record'
 import { CATEGORIES, JOBS, type Category, type Feedback, type Job, type Progress, type Result } from './types'
 import { Button, CheckIcon, Fold, Modal, Notice, OptionGroup, TriangleIcon, useFilePicker } from './ui'
 
@@ -235,14 +236,12 @@ function HighlightCard({ label, text, note, tone }: { label: string; text: strin
     </section>
   )
 }
-const FOLLOW_NOTE = '답은 보내지 않아요. 머릿속으로 설명해보세요.'
 const Closing = ({ feedback }: { feedback: Feedback }) => (
   <>
     {feedback.followUp && <HighlightCard tone="brand" label="혼자 생각해볼 꼬리질문" text={feedback.followUp} note={FOLLOW_NOTE} />}
     {feedback.encouragement && <HighlightCard tone="warm" label="선배의 한마디" text={feedback.encouragement} />}
   </>
 )
-const MyAnswer = ({ children }: { children: ReactNode }) => <p className="text-base leading-6.5 whitespace-pre-line text-body">{children}</p>
 
 const VERDICT: Record<Result, [string, string]> = {
   correct: ['정답이에요', '핵심을 잘 짚었어요'],
@@ -311,13 +310,7 @@ export function DoneScreen({ question, answer, feedback, ...props }: AnsweredPro
           </div>
         </div>
         <div className="lg:hidden"><ThisWeek today={today} history={history} /></div>
-        <section className="flex flex-col gap-2.5">
-          <h2 className="mb-1 text-lg leading-7 font-bold lg:text-xl lg:leading-7.5">{question}</h2>
-          <Fold large open title={feedback.result === 'correct' ? '받은 피드백' : '정답 해설'}><FeedbackText text={feedback.feedback} /></Fold>
-          {feedback.followUp && <Fold large title="꼬리질문"><FeedbackText text={feedback.followUp} /><p className="mt-1.5 text-note text-sub">{FOLLOW_NOTE}</p></Fold>}
-          {feedback.encouragement && <Fold large title="선배의 한마디"><FeedbackText text={feedback.encouragement} /></Fold>}
-          {feedback.result !== 'unknown' && answer && <Fold large title="내가 쓴 답변"><MyAnswer>{answer}</MyAnswer></Fold>}
-        </section>
+        <AnsweredDetails question={question} answer={answer} feedback={feedback} />
       </div>
     </Shell>
   )

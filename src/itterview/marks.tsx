@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { dayLabel, lastFourWeeks, WEEKDAYS, type Day, type DayState } from './calendar'
+import { dateKey, dayLabel, lastFourWeeks, WEEKDAYS, type Day, type DayState } from './calendar'
 import type { History, Level } from './types'
 import { CheckIcon, TriangleIcon } from './ui'
 
@@ -18,18 +18,28 @@ function Dot({ state, className }: { state: DayState; className: string }) {
 }
 const DayDot = ({ day, className }: { day: Day; className: string }) => <div role="img" aria-label={dayLabel(day)}><Dot state={day.state} className={className} /></div>
 
-export function FourWeeks({ today, history }: { today: Date; history: History }) {
+/** onPick을 넘기면 답변한 날을 눌러 그날 기록을 열 수 있습니다. */
+export function FourWeeks({ today, history, onPick }: { today: Date; history: History; onPick: (date: string) => void }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-7 justify-items-center gap-y-1.5">
         {WEEKDAYS.map((d) => <span key={d} aria-hidden className="text-[13px] leading-5 text-sub">{d}</span>)}
-        {lastFourWeeks(today, history).map((d) => <DayDot key={d.date.getTime()} day={d} className="size-8" />)}
+        {lastFourWeeks(today, history).map((d) => {
+          const key = dateKey(d.date)
+          if (!history[key]) return <DayDot key={key} day={d} className="size-8" />
+          return (
+            <button key={key} type="button" aria-label={`${dayLabel(d)}, 기록 보기`} onClick={() => onPick(key)} className="-m-1 rounded-full p-1 transition hover:bg-fill-strong active:scale-95">
+              <Dot state={d.state} className="size-8" />
+            </button>
+          )
+        })}
       </div>
       <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm leading-5.5 text-body">
         {([['correct', '정답'], ['incorrect', '오답'], ['missed', '쉰 날'], ['future', '아직']] as const).map(([state, text]) => (
           <span key={state} className="flex items-center gap-1.5"><Dot state={state} className="size-5 [&>svg]:size-3" />{text}</span>
         ))}
       </div>
+      {Object.keys(history).length > 0 && <p className="text-sm leading-5.5 text-sub">답한 날을 누르면 그날 문제를 다시 볼 수 있어요</p>}
     </div>
   )
 }

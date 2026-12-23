@@ -22,6 +22,16 @@ export interface Feedback {
 /** 날짜 키는 사용자 기기 시간 기준 YYYY-MM-DD입니다. */
 export type History = Record<string, Result>
 
+/** 답변을 마친 하루의 기록 */
+export interface AnswerRecord {
+  /** YYYY-MM-DD */
+  date: string
+  question: string
+  /** 예전 기록에는 답변이 없어 빈 문자열일 수 있습니다. */
+  answer: string
+  feedback: Feedback
+}
+
 export interface Progress {
   today: Date
   streak: number
@@ -29,4 +39,6 @@ export interface Progress {
   /** 이번 주 분야를 아직 고르지 않았으면 비워둡니다. */
   category?: Category
   history: History
+  /** 다시 볼 수 있는 기록. 오래된 날부터 */
+  records: AnswerRecord[]
 }

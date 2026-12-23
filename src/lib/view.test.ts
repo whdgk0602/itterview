@@ -36,6 +36,16 @@ describe('toProgress', () => {
     expect(toProgress(state, new Date(2026, 11, 25)).streak).toBe(0)
   })
 
+  it('지난 기록을 오래된 날부터 다시 볼 수 있게 넘긴다', () => {
+    const history = [entry({ date: '2026-12-21', question: '**B**', answer: '답' }), entry({ date: '2026-12-20', question: 'A' })]
+    const { records } = toProgress({ ...state, history }, new Date(2026, 11, 23))
+    expect(records.map((r) => [r.date, r.question, r.answer])).toEqual([
+      ['2026-12-20', 'A', ''],
+      ['2026-12-21', 'B', '답'],
+    ])
+    expect(records[0].feedback.result).toBe('correct')
+  })
+
   it('목록에 없는 주제는 분야를 비운다', () => {
     const old = { ...state, userProfile: { ...state.userProfile, focusTopic: '디자인패턴' } }
     expect(toProgress(old, new Date(2026, 11, 23)).category).toBeUndefined()
