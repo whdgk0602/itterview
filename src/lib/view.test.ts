@@ -32,6 +32,10 @@ describe('toProgress', () => {
     })
   })
 
+  it('이미 끊긴 연속 참여는 0으로 보여준다', () => {
+    expect(toProgress(state, new Date(2026, 11, 25)).streak).toBe(0)
+  })
+
   it('목록에 없는 주제는 분야를 비운다', () => {
     const old = { ...state, userProfile: { ...state.userProfile, focusTopic: '디자인패턴' } }
     expect(toProgress(old, new Date(2026, 11, 23)).category).toBeUndefined()

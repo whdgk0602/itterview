@@ -1,4 +1,6 @@
 import type { AppState, DifficultyLevel, HistoryEntry } from '../../types'
+import { formatLocalDate } from './date'
+import { visibleStreak } from './streak'
 import { CATEGORIES, type Category, type Feedback, type Progress, type Result } from '../itterview'
 
 function toResult(entry: HistoryEntry): Result {
@@ -14,7 +16,7 @@ export function toCategory(focusTopic: string): Category | undefined {
 export function toProgress(state: AppState, today: Date): Progress {
   return {
     today,
-    streak: state.streak,
+    streak: visibleStreak(state.streak, state.lastCheckIn, formatLocalDate(today)),
     level: state.userProfile.difficultyLevel,
     category: toCategory(state.userProfile.focusTopic),
     history: Object.fromEntries(state.history.map((entry) => [entry.date, toResult(entry)])),

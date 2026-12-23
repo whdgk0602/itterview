@@ -37,10 +37,20 @@ describe('callOpenRouter', () => {
     })
   })
 
+  it('모델이 없어져도(404) 내부 사정을 드러내지 않고 502로 알린다', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404, text: async () => 'No endpoints found' }))
+
+    const error = await callOpenRouter([{ role: 'user', content: 'hi' }]).catch((e) => e)
+    expect(error.status).toBe(502)
+    expect(error.message).not.toMatch(/OpenRouter|404/)
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('404'))
+  })
+
   it('일반 실패 응답이면 OpenRouterError를 던진다', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({ ok: false, status: 500, json: async () => ({}) }),
+      vi.fn().mockResolvedValue({ ok: false, status: 500, text: async () => '' }),
     )
 
     await expect(callOpenRouter([{ role: 'user', content: 'hi' }])).rejects.toBeInstanceOf(

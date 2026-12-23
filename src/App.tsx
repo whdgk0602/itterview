@@ -1,5 +1,5 @@
 // src/App.tsx
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { DifficultyLevel } from '../types'
 import { useDailyQuestion } from './hooks/useDailyQuestion'
 import { useLocalStorage } from './hooks/useLocalStorage'
@@ -41,9 +41,13 @@ function App() {
   const needsPick = !!state && !pending && needsCategoryPick(state.categoryPickedAt, today)
   const needsQuestion = !!state && !isCorrupted && !todayEntry && !pending && !needsPick && !questionError
 
+  const requestQuestion = useCallback(() => {
+    if (state) fetchQuestion(state.userProfile, state.history.slice(-10).map((entry) => entry.question))
+  }, [state, fetchQuestion])
+
   useEffect(() => {
-    if (needsQuestion && state) fetchQuestion(state.userProfile)
-  }, [needsQuestion, state, fetchQuestion])
+    if (needsQuestion) requestQuestion()
+  }, [needsQuestion, requestQuestion])
 
   async function handleImport(file: File) {
     setImportFailed(false)
@@ -135,7 +139,7 @@ function App() {
       )
     }
     if (questionError) {
-      return <QuestionErrorScreen {...main} message={questionError} onRetry={() => fetchQuestion(state.userProfile)} />
+      return <QuestionErrorScreen {...main} message={questionError} onRetry={requestQuestion} />
     }
     return <QuestionLoadingScreen {...main} />
   }

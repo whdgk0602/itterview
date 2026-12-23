@@ -13,12 +13,16 @@ export class OpenRouterError extends Error {
   }
 }
 
+/** 사용자에게 보여줄 문구. 자세한 원인은 서버 로그에만 남긴다. */
+const UNAVAILABLE = 'AI 면접관이 잠시 응답하지 못하고 있어요. 잠시 후 다시 시도해주세요.'
+
 export async function callOpenRouter(messages: ChatMessage[]): Promise<string> {
   const apiKey = process.env.OPENROUTER_API_KEY
   const model = process.env.OPENROUTER_MODEL
 
   if (!apiKey || !model) {
-    throw new OpenRouterError('OpenRouter 설정(OPENROUTER_API_KEY/OPENROUTER_MODEL)이 누락되었습니다.')
+    console.error('OpenRouter 설정(OPENROUTER_API_KEY/OPENROUTER_MODEL)이 누락되었습니다.')
+    throw new OpenRouterError(UNAVAILABLE)
   }
 
   const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -35,7 +39,9 @@ export async function callOpenRouter(messages: ChatMessage[]): Promise<string> {
   }
 
   if (!response.ok) {
-    throw new OpenRouterError(`OpenRouter 요청 실패 (status: ${response.status})`, response.status)
+    const detail = await response.text().catch(() => '')
+    console.error(`OpenRouter 요청 실패 (status: ${response.status}) ${detail.slice(0, 300)}`)
+    throw new OpenRouterError(UNAVAILABLE, 502)
   }
 
   const data = (await response.json()) as {
@@ -44,7 +50,8 @@ export async function callOpenRouter(messages: ChatMessage[]): Promise<string> {
 
   const content = data.choices?.[0]?.message?.content
   if (!content) {
-    throw new OpenRouterError('OpenRouter 응답에 콘텐츠가 없습니다.')
+    console.error('OpenRouter 응답에 콘텐츠가 없습니다.')
+    throw new OpenRouterError(UNAVAILABLE)
   }
 
   return content

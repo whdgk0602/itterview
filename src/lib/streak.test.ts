@@ -1,5 +1,20 @@
 import { describe, it, expect } from 'vitest'
-import { calculateStreak } from './streak'
+import { calculateStreak, visibleStreak } from './streak'
+
+describe('visibleStreak', () => {
+  it('오늘 답하면 이어지는 날까지는 그대로 보여준다', () => {
+    expect(visibleStreak(5, '2026-08-23', '2026-08-23')).toBe(5)
+    expect(visibleStreak(5, '2026-08-21', '2026-08-23')).toBe(5)
+  })
+
+  it('이미 끊겼으면 0으로 보여준다', () => {
+    expect(visibleStreak(5, '2026-08-20', '2026-08-23')).toBe(0)
+  })
+
+  it('아직 답한 적이 없으면 0이다', () => {
+    expect(visibleStreak(0, '', '2026-08-23')).toBe(0)
+  })
+})
 
 describe('calculateStreak', () => {
   it('오늘 이미 체크인했다면 스트릭을 그대로 유지한다', () => {

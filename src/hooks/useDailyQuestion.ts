@@ -24,7 +24,7 @@ export function useDailyQuestion(today: Date) {
   }, [today])
 
   const fetchQuestion = useCallback(
-    async (profile: UserProfile) => {
+    async (profile: UserProfile, recentQuestions: string[]) => {
       if (requestId.current) return
       const id = ++lastId.current
       requestId.current = id
@@ -40,6 +40,7 @@ export function useDailyQuestion(today: Date) {
             targetJob: profile.targetJob,
             focusTopic: profile.focusTopic,
             difficultyLevel: profile.difficultyLevel,
+            recentQuestions,
           }),
         })
         if (res.ok) {

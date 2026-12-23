@@ -7,6 +7,7 @@ const STYLE: Record<DayState, [string, ReactNode]> = {
   correct: ['bg-brand text-white', <CheckIcon key="c" />],
   incorrect: ['bg-warm-mark text-warm', <TriangleIcon key="t" />],
   missed: ['bg-fill-strong', <span key="m" className="h-[3px] w-2 rounded-full bg-sub" />],
+  before: ['', <span key="b" className="size-1.5 rounded-full bg-fill-strong" />],
   today: ['border-2 border-brand bg-white', <span key="d" className="size-2 rounded-full bg-brand" />],
   future: ['border-2 border-dashed border-[#c3ccc7]', null],
 }

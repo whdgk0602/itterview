@@ -16,7 +16,7 @@ describe('이번 주 분야 고르기', () => {
 })
 
 describe('4주 기록', () => {
-  const grid = lastFourWeeks(day(12, 22), { '2026-12-21': 'unknown', '2026-12-20': 'correct' })
+  const grid = lastFourWeeks(day(12, 22), { '2026-12-21': 'unknown', '2026-12-20': 'correct', '2026-12-18': 'correct' })
   const at = (key: string) => grid.find((d) => dateKey(d.date) === key)!
 
   it('월요일에 시작해 이번 주 일요일에 끝난다', () => {
@@ -24,12 +24,18 @@ describe('4주 기록', () => {
     expect(dateKey(grid[0].date)).toBe('2026-11-30')
     expect(dateKey(grid[27].date)).toBe('2026-12-27')
   })
+  it('기록이 없으면 지난 날을 쉰 날로 세지 않는다', () => {
+    const states = lastFourWeeks(day(12, 22), {}).map((d) => d.state)
+    expect(states).not.toContain('missed')
+    expect(states.filter((s) => s === 'today')).toHaveLength(1)
+  })
   it('상태를 구분한다', () => {
     expect(at('2026-12-20').state).toBe('correct')
     expect(at('2026-12-21').state).toBe('incorrect')
     expect(at('2026-12-19').state).toBe('missed')
     expect(at('2026-12-22').state).toBe('today')
     expect(at('2026-12-23').state).toBe('future')
+    expect(at('2026-12-17').state).toBe('before')
     expect(dayLabel(at('2026-12-21'))).toBe('12월 21일 오답')
   })
 })

@@ -30,6 +30,7 @@ export interface GenerateQuestionRequest {
   targetJob: string
   focusTopic: string
   difficultyLevel: DifficultyLevel
+  recentQuestions?: string[] // 최근 질문, 오래된 것부터. 같은 개념을 다시 내지 않게 한다
 }
 
 export interface GenerateQuestionResponse {
