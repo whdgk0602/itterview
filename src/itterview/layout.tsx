@@ -2,14 +2,20 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { FourWeeks, LevelBar } from './marks'
 import { Mug } from './Mug'
 import { PastRecord } from './record'
-import type { Progress } from './types'
-import { CloseIcon, Modal, Notice, SettingsIcon, useFilePicker } from './ui'
+import { JOBS, type Job, type Progress } from './types'
+import { Button, CloseIcon, Modal, Notice, OptionGroup, SettingsIcon, useFilePicker } from './ui'
 
 export interface BackupActions {
   onExport: () => void
   onImport: (file: File) => void
   /** 불러오기에 실패하면 true. 메뉴가 열린 채로 안내가 나옵니다. */
   importFailed?: boolean
+}
+
+export interface JobSetting {
+  /** 저장된 직무가 지금 목록에 없으면 비워둡니다. */
+  current?: Job
+  onChange: (job: Job) => void
 }
 
 export const Logo = () => (
@@ -22,7 +28,30 @@ export const Logo = () => (
 const streakTitle = (n: number) => (n > 0 ? `${n}일 연속으로 답했어요` : '오늘부터 시작해볼까요?')
 const LEVEL_RULE = '2번 연속 정답이면 올라가고, 2번 연속 오답이면 내려가요'
 
-function SettingsMenu({ onExport, onImport, importFailed = false }: BackupActions) {
+function JobForm({ job, onClose }: { job: JobSetting; onClose: () => void }) {
+  const [value, setValue] = useState(job.current)
+  const half = 'h-13 rounded-button px-3 text-base'
+  return (
+    <form
+      className="flex flex-col gap-5 px-5 pt-7 pb-5"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (value) job.onChange(value)
+        onClose()
+      }}
+    >
+      <OptionGroup legend="어떤 직무를 준비하세요?" options={JOBS} value={value} onChange={setValue} />
+      <p className="text-note text-sub">다음에 받는 질문부터 바뀌어요. 이미 받은 질문과 연속 참여, 난이도, 기록은 그대로예요.</p>
+      <div className="flex gap-2">
+        <Button variant="secondary" onClick={onClose} className={`flex-1 ${half}`}>취소</Button>
+        <Button type="submit" disabled={!value || value === job.current} className={`flex-2 ${half}`}>직무 바꾸기</Button>
+      </div>
+    </form>
+  )
+}
+
+function SettingsMenu({ onExport, onImport, importFailed = false, job }: BackupActions & { job: JobSetting }) {
+  const [editingJob, setEditingJob] = useState(false)
   const [open, setOpen] = useState(importFailed)
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -58,12 +87,21 @@ function SettingsMenu({ onExport, onImport, importFailed = false }: BackupAction
       </button>
       {open && (
         <div className="absolute top-12 right-0 z-10 w-74 animate-fade rounded-card bg-white p-2 shadow-menu lg:w-82">
+          {item('직무 바꾸기', job.current ? `지금은 ${job.current}예요` : '준비하는 직무를 골라요', () => {
+            // 창을 닫으면 브라우저가 이 버튼으로 포커스를 되돌린다
+            trigger.current?.focus()
+            setOpen(false)
+            setEditingJob(true)
+          })}
           {item('백업 저장', '지금 기록을 파일로 내려받아요', () => { onExport(); setOpen(false) })}
           {item(importFailed ? '다른 백업 파일 고르기' : '백업 불러오기', '저장해둔 파일로 기록을 바꿔요', picker.open)}
           {importFailed && <Notice title="백업을 불러오지 못했어요" className="m-1">잇터뷰에서 저장한 파일인지 확인해주세요. 지금 기록은 그대로예요.</Notice>}
           {picker.input}
         </div>
       )}
+      <Modal open={editingJob} onClose={() => setEditingJob(false)} label="직무 바꾸기" className="m-auto w-[calc(100%-40px)] max-w-110 rounded-panel open:animate-fade">
+        <JobForm job={job} onClose={() => setEditingJob(false)} />
+      </Modal>
     </div>
   )
 }
@@ -104,7 +142,7 @@ function DesktopAside({ progress, onPick }: { progress: Progress; onPick: (date:
 }
 
 /** 메인 화면의 틀. compact는 모바일 키보드가 올라와 머리글을 숨길 때 켭니다. */
-export function Shell({ progress, backup, compact = false, children }: { progress: Progress; backup: BackupActions; compact?: boolean; children: ReactNode }) {
+export function Shell({ progress, backup, job, compact = false, children }: { progress: Progress; backup: BackupActions; job: JobSetting; compact?: boolean; children: ReactNode }) {
   const [recordOpen, setRecordOpen] = useState(false)
   const [pastDate, setPastDate] = useState<string | null>(null)
   return (
@@ -116,7 +154,7 @@ export function Shell({ progress, backup, compact = false, children }: { progres
             <button type="button" aria-label={`연속 ${progress.streak}일, 기록 보기`} onClick={() => setRecordOpen(true)} className="h-11 rounded-full bg-brand-soft px-4 text-[15px] font-bold text-brand lg:hidden">
               연속 {progress.streak}일
             </button>
-            <SettingsMenu {...backup} />
+            <SettingsMenu {...backup} job={job} />
           </div>
         </header>
       )}

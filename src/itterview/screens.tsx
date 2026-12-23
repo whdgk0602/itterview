@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { FeedbackText } from './FeedbackText'
 import { useElapsedSeconds, useKeyboardViewport } from './hooks'
-import { Logo, Shell, type BackupActions } from './layout'
+import { Logo, Shell, type BackupActions, type JobSetting } from './layout'
 import { ThisWeek } from './marks'
 import { Mug } from './Mug'
 import { AnsweredDetails, FOLLOW_NOTE, MyAnswer } from './record'
@@ -11,6 +11,7 @@ import { Button, CheckIcon, Fold, Modal, Notice, OptionGroup, TriangleIcon, useF
 interface MainProps {
   progress: Progress
   backup: BackupActions
+  job: JobSetting
 }
 
 const PAD = 'px-5 lg:px-0'
@@ -69,10 +70,10 @@ export function OnboardingScreen({ onStart, onImport, importFailed }: {
 }
 
 /* A. 매주 분야 고르기. needsCategoryPick()이 true일 때 질문을 만들기 전에 보여줍니다. */
-export function WeeklyCategoryScreen({ progress, backup, lastCategory, onPick }: MainProps & { lastCategory: Category; onPick: (c: Category) => void }) {
+export function WeeklyCategoryScreen({ lastCategory, onPick, ...props }: MainProps & { lastCategory: Category; onPick: (c: Category) => void }) {
   const [category, setCategory] = useState<Category>(lastCategory)
   return (
-    <Shell progress={progress} backup={backup}>
+    <Shell {...props}>
       <form className={`flex flex-1 flex-col gap-7 pt-5 pb-4 lg:pt-0 ${PAD}`} onSubmit={(e) => { e.preventDefault(); onPick(category) }}>
         <div className="flex flex-col gap-5">
           <Mug className="w-23 lg:w-28" />

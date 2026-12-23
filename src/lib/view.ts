@@ -1,7 +1,7 @@
 import type { AppState, DifficultyLevel, HistoryEntry } from '../../types'
 import { formatLocalDate } from './date'
 import { visibleStreak } from './streak'
-import { CATEGORIES, type AnswerRecord, type Category, type Feedback, type Progress, type Result } from '../itterview'
+import { CATEGORIES, JOBS, type AnswerRecord, type Category, type Feedback, type Job, type Progress, type Result } from '../itterview'
 
 function toResult(entry: HistoryEntry): Result {
   if (entry.isUnknown) return 'unknown'
@@ -11,6 +11,11 @@ function toResult(entry: HistoryEntry): Result {
 /** 저장된 주제가 지금 목록에 없으면 undefined */
 export function toCategory(focusTopic: string): Category | undefined {
   return CATEGORIES.find((c) => c === focusTopic)
+}
+
+/** 저장된 직무가 지금 목록에 없으면 undefined */
+export function toJob(targetJob: string): Job | undefined {
+  return JOBS.find((j) => j === targetJob)
 }
 
 function toRecord(entry: HistoryEntry): AnswerRecord {

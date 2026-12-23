@@ -20,12 +20,12 @@ import {
 } from './itterview'
 import { formatLocalDate, todayString } from './lib/date'
 import { downloadBackup } from './lib/storage'
-import { levelMessage, stripBold, toCategory, toFeedback, toProgress } from './lib/view'
+import { levelMessage, stripBold, toCategory, toFeedback, toJob, toProgress } from './lib/view'
 
 const DONT_KNOW = '모르겠어요'
 
 function App() {
-  const { state, isCorrupted, resetCorrupted, completeOnboarding, pickCategory, recordAnswer, importBackup } =
+  const { state, isCorrupted, resetCorrupted, completeOnboarding, pickCategory, changeJob, recordAnswer, importBackup } =
     useLocalStorage()
   const { today, refreshToday } = useToday()
   const { pending, error: questionError, fetchQuestion, setAnswer, clearQuestion } = useDailyQuestion(today)
@@ -100,6 +100,7 @@ function App() {
     const main = {
       progress: toProgress(state, today),
       backup: { onExport: () => downloadBackup(state), onImport: handleImport, importFailed },
+      job: { current: toJob(state.userProfile.targetJob), onChange: changeJob },
     }
 
     if (todayEntry) {

@@ -46,6 +46,15 @@ export function useLocalStorage() {
     })
   }, [])
 
+  const changeJob = useCallback((targetJob: string) => {
+    setState((prev) => {
+      if (!prev) return prev
+      const next: AppState = { ...prev, userProfile: { ...prev.userProfile, targetJob } }
+      saveState(next)
+      return next
+    })
+  }, [])
+
   const recordAnswer = useCallback((entry: HistoryEntry) => {
     setState((prev) => {
       if (!prev || hasAnsweredToday(prev, entry.date)) return prev
@@ -76,5 +85,5 @@ export function useLocalStorage() {
     return true
   }, [])
 
-  return { state, isCorrupted, resetCorrupted, completeOnboarding, pickCategory, recordAnswer, importBackup }
+  return { state, isCorrupted, resetCorrupted, completeOnboarding, pickCategory, changeJob, recordAnswer, importBackup }
 }
