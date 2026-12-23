@@ -20,7 +20,7 @@ import {
 } from './itterview'
 import { formatLocalDate, todayString } from './lib/date'
 import { downloadBackup } from './lib/storage'
-import { levelMessage, toCategory, toFeedback, toProgress } from './lib/view'
+import { levelMessage, stripBold, toCategory, toFeedback, toProgress } from './lib/view'
 
 const DONT_KNOW = '모르겠어요'
 
@@ -101,7 +101,7 @@ function App() {
     if (todayEntry) {
       const answered = {
         ...main,
-        question: todayEntry.question,
+        question: stripBold(todayEntry.question),
         answer: todayEntry.answer ?? '',
         feedback: toFeedback(todayEntry),
       }
@@ -111,7 +111,7 @@ function App() {
         <ResultScreen {...answered} levelMessage={levelMessage(justGraded.previousLevel, level, todayEntry.isCorrect)} />
       )
     }
-    if (submission) return <GradingScreen {...main} {...submission} />
+    if (submission) return <GradingScreen {...main} {...submission} question={stripBold(submission.question)} />
     if (needsPick) {
       return (
         <WeeklyCategoryScreen
@@ -125,7 +125,7 @@ function App() {
       return (
         <AnswerScreen
           {...main}
-          question={pending.question}
+          question={stripBold(pending.question)}
           value={pending.answer}
           onChange={setAnswer}
           onSubmit={() => handleSubmit(pending.answer.trim(), false)}

@@ -21,12 +21,17 @@ export function toProgress(state: AppState, today: Date): Progress {
   }
 }
 
+/** AI가 넣은 굵은 글씨 표시(**)를 지운다. 질문처럼 마크다운을 해석하지 않는 자리에 쓴다. */
+export function stripBold(text: string): string {
+  return text.replace(/\*\*([^*]+)\*\*/g, '$1')
+}
+
 export function toFeedback(entry: HistoryEntry): Feedback {
   return {
     result: toResult(entry),
     feedback: entry.feedback,
-    followUp: (entry.isCorrect && entry.followUpQuestion) || undefined,
-    encouragement: (!entry.isCorrect && entry.encouragement) || undefined,
+    followUp: entry.isCorrect && entry.followUpQuestion ? stripBold(entry.followUpQuestion) : undefined,
+    encouragement: !entry.isCorrect && entry.encouragement ? stripBold(entry.encouragement) : undefined,
   }
 }
 

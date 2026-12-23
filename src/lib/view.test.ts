@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AppState, HistoryEntry } from '../../types'
-import { levelMessage, toFeedback, toProgress } from './view'
+import { levelMessage, stripBold, toFeedback, toProgress } from './view'
 
 const entry = (over: Partial<HistoryEntry>): HistoryEntry => ({
   date: '2026-12-22',
@@ -38,7 +38,19 @@ describe('toProgress', () => {
   })
 })
 
+describe('stripBold', () => {
+  it('짝이 맞는 굵은 글씨 표시만 지운다', () => {
+    expect(stripBold('특히 **DNS 조회, TLS** 관점과 **CRP**')).toBe('특히 DNS 조회, TLS 관점과 CRP')
+    expect(stripBold('2 ** 3의 결과는?')).toBe('2 ** 3의 결과는?')
+  })
+})
+
 describe('toFeedback', () => {
+  it('꼬리질문과 격려의 굵은 글씨 표시를 지우고, 해설은 그대로 둔다', () => {
+    expect(toFeedback(entry({ feedback: '**핵심**', followUpQuestion: '**꼬리**' }))).toMatchObject({ feedback: '**핵심**', followUp: '꼬리' })
+    expect(toFeedback(entry({ isCorrect: false, encouragement: '**격려**' })).encouragement).toBe('격려')
+  })
+
   it('정답에는 꼬리질문만 넘긴다', () => {
     expect(toFeedback(entry({ followUpQuestion: '꼬리', encouragement: '격려' }))).toEqual({
       result: 'correct',
