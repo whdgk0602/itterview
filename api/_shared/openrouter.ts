@@ -32,7 +32,8 @@ export async function callOpenRouter(messages: ChatMessage[]): Promise<string> {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ models, messages }),
+    // 추론을 기본값(최대)으로 두면 응답이 50초를 넘기도 한다. 채점 제한은 60초다
+    body: JSON.stringify({ models, messages, reasoning: { effort: 'low' } }),
   })
 
   if (response.status === 429) {
