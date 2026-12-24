@@ -60,7 +60,7 @@
 1. `npm install`
 2. `.env.example`을 `.env.local`로 복사하고 값 채우기
    - `OPENROUTER_API_KEY`: OpenRouter API 키
-   - `OPENROUTER_MODEL`: 사용할 무료(`:free`) 모델 ID
+   - `OPENROUTER_MODEL`: 사용할 무료(`:free`) 모델 ID. 쉼표로 여러 개를 적으면 앞 모델이 실패할 때 다음 모델을 씁니다 (최대 3개)
 3. `npm run dev` — 프론트엔드만 확인 (UI/로직 개발용)
    또는 `vercel dev` — `/api` 라우트를 포함한 전체 플로우 테스트
 4. `npm run build` — 타입체크 + 프로덕션 빌드

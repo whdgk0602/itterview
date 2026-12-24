@@ -18,9 +18,10 @@ const UNAVAILABLE = 'AI 면접관이 잠시 응답하지 못하고 있어요. �
 
 export async function callOpenRouter(messages: ChatMessage[]): Promise<string> {
   const apiKey = process.env.OPENROUTER_API_KEY
-  const model = process.env.OPENROUTER_MODEL
+  // 쉼표로 여러 개를 적으면 앞 모델이 실패할 때 OpenRouter가 다음 모델로 넘긴다
+  const models = (process.env.OPENROUTER_MODEL ?? '').split(',').map((m) => m.trim()).filter(Boolean)
 
-  if (!apiKey || !model) {
+  if (!apiKey || models.length === 0) {
     console.error('OpenRouter 설정(OPENROUTER_API_KEY/OPENROUTER_MODEL)이 누락되었습니다.')
     throw new OpenRouterError(UNAVAILABLE)
   }
@@ -31,7 +32,7 @@ export async function callOpenRouter(messages: ChatMessage[]): Promise<string> {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ model, messages }),
+    body: JSON.stringify({ models, messages }),
   })
 
   if (response.status === 429) {
