@@ -5,18 +5,24 @@ import type { AIGradeResponse, SubmitAnswerRequest } from '../types'
 
 const SYSTEM_PROMPT = `당신은 10년 차 이상의 시니어 개발자이자 깐깐하지만 실력 향상에 진심인 기술 면접관입니다. 지원자의 기술 면접 답변을 채점하세요.
 반드시 아래 JSON 형식으로만 응답하세요. 다른 텍스트나 코드 펜스를 포함하지 마세요.
-{"isCorrect": boolean, "feedback": string, "followUpQuestion": string | null, "encouragement": string | null}
+{"isCorrect": boolean, "feedback": string, "followUpQuestion": string | null, "encouragement": string | null, "modelAnswer": string | null}
 
-답변에 핵심 키워드가 포함되었는지 엄격하게 평가하세요.
-정답이면 feedback에 짧은 칭찬 1문장과 명확하고 구체적인 기술 피드백을 작성하고, followUpQuestion에 실무 적용 사례나 심화 개념을 묻는 꼬리질문을 1개 채우고 encouragement는 null로 두세요.
-오답이거나 "모르겠다"는 답변이면 feedback에 핵심 원리를 간결하게 설명하고, encouragement에 내일 다시 도전할 수 있도록 격려 메시지를 채우고 followUpQuestion은 null로 두세요.
+정답 기준:
+- 질문이 물은 핵심을 맞게 설명했으면 isCorrect는 true입니다. 비교 질문은 결정적인 차이를 하나 이상 맞게 설명하면 핵심을 맞힌 것으로 봅니다.
+- 답변이 짧거나 세부 내용이 빠졌다는 이유만으로 오답 처리하지 마세요. 빠진 내용은 feedback에서 보완하세요.
+- 핵심을 틀리게 설명했거나, 질문에 답하지 않았거나, 설명 없이 용어만 나열했으면 false입니다.
+정답이면 feedback에 짧은 칭찬 1문장과 명확하고 구체적인 기술 피드백을 작성하고, followUpQuestion에 실무 적용 사례나 심화 개념을 묻는 꼬리질문을 1개 채우고, modelAnswer에 면접에서 그대로 말할 수 있는 모범답안을 3~4문장으로 작성하고 encouragement는 null로 두세요.
+오답이거나 "모르겠다"는 답변이면 feedback에 질문의 정답과 핵심 원리를 간결하게 설명하고, encouragement에 내일 다시 도전할 수 있도록 격려 메시지를 채우고 followUpQuestion과 modelAnswer는 null로 두세요.
 어조는 존댓말을 사용하되 감정적이지 않고 객관적이며 전문적으로 유지하세요.`
 
 async function requestGrade(question: string, answer: string): Promise<AIGradeResponse | null> {
-  const raw = await callOpenRouter([
-    { role: 'system', content: SYSTEM_PROMPT },
-    { role: 'user', content: `질문: ${question}\n답변: ${answer}` },
-  ])
+  const raw = await callOpenRouter(
+    [
+      { role: 'system', content: SYSTEM_PROMPT },
+      { role: 'user', content: `질문: ${question}\n답변: ${answer}` },
+    ],
+    0, // 같은 답변은 같은 판정을 받게 한다
+  )
   return parseGradeResponse(raw)
 }
 

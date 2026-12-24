@@ -43,6 +43,7 @@ export function toFeedback(entry: HistoryEntry): Feedback {
     result: toResult(entry),
     feedback: entry.feedback,
     followUp: entry.isCorrect && entry.followUpQuestion ? stripBold(entry.followUpQuestion) : undefined,
+    modelAnswer: (entry.isCorrect && entry.modelAnswer) || undefined,
     encouragement: !entry.isCorrect && entry.encouragement ? stripBold(entry.encouragement) : undefined,
   }
 }

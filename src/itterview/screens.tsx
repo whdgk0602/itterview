@@ -283,6 +283,7 @@ export function ResultScreen({ question, answer, feedback, levelMessage, ...prop
           <h2 className="mb-1.5 text-[15px] leading-5.5 font-bold">{question}</h2>
           <FeedbackText text={feedback.feedback} />
         </section>
+        {feedback.modelAnswer && <Fold open title="모범답안"><FeedbackText text={feedback.modelAnswer} /></Fold>}
         <Closing feedback={feedback} />
         {result !== 'unknown' && <Fold title="내가 쓴 답변"><MyAnswer>{answer}</MyAnswer></Fold>}
         <section className="flex flex-col gap-4.5 pt-2 lg:pt-0">

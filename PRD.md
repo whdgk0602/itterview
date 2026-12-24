@@ -63,6 +63,7 @@
 - 제출된 답변에 대해 실무 시니어 개발자 페르소나로 객관적인 피드백 제공
 - 정답인 경우: 실무 적용 사례나 심화 개념을 묻는 꼬리질문 1회 추가 제시
 - 오답 또는 '모르겠음' 입력 시: 정답과 해설 제공 후 격려 메시지 출력
+- **정답 기준**: 질문이 물은 핵심을 맞게 설명하면 정답이다. 비교 질문은 결정적인 차이 하나 이상이면 된다. 짧거나 세부가 빠진 것은 오답 사유가 아니며 피드백으로 보완한다. 핵심이 틀렸거나, 답하지 않았거나, 용어만 나열하면 오답이다
 - **채점 로직**: 별도의 채점 API 호출 없이, 정답 판정(`isCorrect`)과 피드백을 한 번의 LLM 호출에서 구조화된 JSON으로 함께 받는다.
 
   ```json
@@ -70,11 +71,12 @@
     "isCorrect": true,
     "feedback": "정확합니다. 다만 메모리 단편화 관점에서는...",
     "followUpQuestion": "그렇다면 페이지 폴트가 발생했을 때는 어떻게 처리되나요?",
-    "encouragement": null
+    "encouragement": null,
+    "modelAnswer": "페이지 테이블은..."
   }
   ```
 
-  정답이면 `followUpQuestion`을 채우고 `encouragement`는 null, 오답/모르겠음이면 `feedback`에 정답+해설을 담고 `encouragement`를 채운다. JSON 파싱 실패 시 1회 재시도한다.
+  정답이면 `followUpQuestion`과 `modelAnswer`(3~4문장 모범답안)를 채우고 `encouragement`는 null, 오답/모르겠음이면 `feedback`에 정답+해설을 담고 `encouragement`를 채운다. JSON 파싱 실패 시 1회 재시도한다.
 
 ### F5. 스트릭(Streak) 및 히스토리 관리
 
@@ -129,7 +131,7 @@
 | `streak` | number | 연속 출석/미션 완료 일수 |
 | `lastCheckIn` | string (YYYY-MM-DD) | 마지막 체크인 날짜 |
 | `categoryPickedAt` | string (YYYY-MM-DD), 선택 | 이번 주 분야를 고른 날짜. 없으면(기존 사용자, 예전 백업) 다음 접속 때 한 번 묻는다 |
-| `history` | array | 일자별 질문/정답 여부/피드백 기록. `answer`, `isUnknown`, `followUpQuestion`, `encouragement`는 2026-12 리디자인 이후 기록에만 있다 |
+| `history` | array | 일자별 질문/정답 여부/피드백 기록. `answer`, `isUnknown`, `followUpQuestion`, `encouragement`는 2026-12 리디자인 이후 기록에만 있다. `modelAnswer`는 2026-12-24 이후 정답 기록에만 있다 |
 
 작성 중인 답변은 별도 키(`ai-coaching-mvp:pending`)에 `{ date, question, answer }`로 저장하고, 채점에 성공하면 지운다. 백업에는 포함하지 않는다.
 
@@ -145,6 +147,6 @@
 | 백엔드 | Vercel Serverless Function 2개(질문 생성 / 채점+피드백)로 OpenRouter 키를 숨기는 프록시만 수행. 목적이 다른 두 프롬프트라 분리, 공통 로직은 `_shared/openrouter.ts`로 공유. Firebase는 아웃바운드 호출에 유료 플랜이 필요해 미채택 |
 | 채점 로직 | AI가 자유서술형 답변을 보고 판단. 정답 여부(`isCorrect`)와 피드백을 한 번의 LLM 호출에서 구조화된 JSON으로 함께 받음 (F4 참고) |
 | 스트릭 보호 | 하루 결석까지는 유예, 이틀 이상 결석 시 리셋 (F5 참고) |
-| 사용 모델 | `z-ai/glm-5.3:free` 외 예비 2개 (OpenRouter, 무료 티어). 쉼표로 여러 개를 적으면 앞 모델이 실패할 때 다음 모델을 쓴다. `.env` 값으로만 관리하며 코드에 하드코딩하지 않음 (2026-09-02: 기존 `google/gemma-2-9b-it:free` 단종으로 `google/gemma-4-31b-it:free`로 교체 → 2026-09-04: Google AI Studio 무료 라우팅 상시 429로 `z-ai/glm-5.2:free`로 재교체 → 2026-11-02: `z-ai/glm-5.2:free` 단종(404)으로 `nvidia/nemotron-3-ultra-550b-a55b:free`로 교체. Gemma 4는 여전히 Google AI Studio 단일 경로라 제외 → 2026-12-24: Nvidia 장애로 질문 생성이 멈춰, `z-ai/glm-5.3:free` → `nvidia/nemotron-3.5-lightning:free` → `nvidia/nemotron-3-ultra-550b-a55b:free` 순서의 자동 대체로 변경) |
+| 사용 모델 | `nvidia/nemotron-3.5-lightning:free` 외 예비 2개 (OpenRouter, 무료 티어). 쉼표로 여러 개를 적으면 앞 모델이 실패할 때 다음 모델을 쓴다. `.env` 값으로만 관리하며 코드에 하드코딩하지 않음 (2026-09-02: 기존 `google/gemma-2-9b-it:free` 단종으로 `google/gemma-4-31b-it:free`로 교체 → 2026-09-04: Google AI Studio 무료 라우팅 상시 429로 `z-ai/glm-5.2:free`로 재교체 → 2026-11-02: `z-ai/glm-5.2:free` 단종(404)으로 `nvidia/nemotron-3-ultra-550b-a55b:free`로 교체. Gemma 4는 여전히 Google AI Studio 단일 경로라 제외 → 2026-12-24: Nvidia 장애로 질문 생성이 멈춰, `nvidia/nemotron-3.5-lightning:free` → `nvidia/nemotron-3-ultra-550b-a55b:free` → `z-ai/glm-5.3:free` 순서의 자동 대체로 변경. 응답이 1분 가까이 걸려 추론은 끈다) |
 | 데이터 유실 대응 | 서버 DB 없이 Local Storage만 사용하는 MVP 특성상, JSON 백업 파일 내보내기/가져오기 기능을 추가. 온보딩 화면·손상 데이터 복구 화면·메인 화면 모두에서 가져오기가 가능해, 기기 변경이나 브라우저 데이터 초기화 시 사용자가 직접 파일로 복원할 수 있음 |
 | Rate limit 초과 UX | 서버가 429 상태와 함께 "요청 한도를 초과했습니다. 잠시 후 다시 시도해주세요." 메시지를 반환하고, 클라이언트는 이 실제 메시지를 그대로 화면에 표시 (질문 생성 실패 시 "다시 시도" 버튼 제공, 채점 실패 시 작성한 답변을 그대로 다시 전송). 그 밖의 AI 오류는 모델명이나 상태 코드를 노출하지 않고 안내 문구만 보여주며, 원인은 서버 로그에 남긴다 |

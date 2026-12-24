@@ -16,6 +16,7 @@ export interface HistoryEntry {
   isUnknown?: boolean // "모르겠어요"로 제출. isCorrect는 항상 false
   followUpQuestion?: string | null
   encouragement?: string | null
+  modelAnswer?: string | null // 정답일 때만
 }
 
 export interface AppState {
@@ -47,4 +48,5 @@ export interface AIGradeResponse {
   feedback: string
   followUpQuestion: string | null
   encouragement: string | null
+  modelAnswer: string | null
 }

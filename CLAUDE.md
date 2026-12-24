@@ -47,7 +47,8 @@
     "isCorrect": true,
     "feedback": "...",
     "followUpQuestion": "...",
-    "encouragement": null
+    "encouragement": null,
+    "modelAnswer": "..."
   }
   ```
 

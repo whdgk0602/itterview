@@ -66,17 +66,18 @@ describe('toFeedback', () => {
   })
 
   it('정답에는 꼬리질문만 넘긴다', () => {
-    expect(toFeedback(entry({ followUpQuestion: '꼬리', encouragement: '격려' }))).toEqual({
+    expect(toFeedback(entry({ followUpQuestion: '꼬리', encouragement: '격려', modelAnswer: '모범' }))).toEqual({
       result: 'correct',
       feedback: 'F',
       followUp: '꼬리',
+      modelAnswer: '모범',
       encouragement: undefined,
     })
   })
 
   it('오답과 모르겠어요에는 격려만 넘긴다', () => {
-    const wrong = entry({ isCorrect: false, followUpQuestion: '꼬리', encouragement: '격려' })
-    expect(toFeedback(wrong)).toMatchObject({ result: 'incorrect', followUp: undefined, encouragement: '격려' })
+    const wrong = entry({ isCorrect: false, followUpQuestion: '꼬리', encouragement: '격려', modelAnswer: '모범' })
+    expect(toFeedback(wrong)).toMatchObject({ result: 'incorrect', followUp: undefined, modelAnswer: undefined, encouragement: '격려' })
     expect(toFeedback({ ...wrong, isUnknown: true }).result).toBe('unknown')
   })
 })

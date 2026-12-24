@@ -13,6 +13,7 @@ export function AnsweredDetails({ question, answer, feedback }: Omit<AnswerRecor
     <section className="flex flex-col gap-2.5">
       <h2 className="mb-1 text-lg leading-7 font-bold lg:text-xl lg:leading-7.5">{question}</h2>
       <Fold large open title={feedback.result === 'correct' ? '받은 피드백' : '정답 해설'}><FeedbackText text={feedback.feedback} /></Fold>
+      {feedback.modelAnswer && <Fold large title="모범답안"><FeedbackText text={feedback.modelAnswer} /></Fold>}
       {feedback.followUp && <Fold large title="꼬리질문"><FeedbackText text={feedback.followUp} /><p className="mt-1.5 text-note text-sub">{FOLLOW_NOTE}</p></Fold>}
       {feedback.encouragement && <Fold large title="선배의 한마디"><FeedbackText text={feedback.encouragement} /></Fold>}
       {feedback.result !== 'unknown' && answer && <Fold large title="내가 쓴 답변"><MyAnswer>{answer}</MyAnswer></Fold>}

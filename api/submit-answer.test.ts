@@ -46,7 +46,7 @@ describe('submit-answer handler', () => {
     const res = mockRes()
     await handler(validReq, res as any)
     expect(res.statusCode).toBe(200)
-    expect(res.body).toEqual({ isCorrect: true, feedback: 'F', followUpQuestion: 'Q2', encouragement: null })
+    expect(res.body).toEqual({ isCorrect: true, feedback: 'F', followUpQuestion: 'Q2', encouragement: null, modelAnswer: null })
   })
 
   it('첫 응답 파싱 실패, 재시도 응답이 유효하면 재시도 결과를 반환한다', async () => {
@@ -58,7 +58,7 @@ describe('submit-answer handler', () => {
     const res = mockRes()
     await handler(validReq, res as any)
     expect(res.statusCode).toBe(200)
-    expect(res.body).toEqual({ isCorrect: false, feedback: 'F2', followUpQuestion: null, encouragement: 'E' })
+    expect(res.body).toEqual({ isCorrect: false, feedback: 'F2', followUpQuestion: null, encouragement: 'E', modelAnswer: null })
   })
 
   it('두 번 모두 파싱에 실패하면 502를 반환한다', async () => {

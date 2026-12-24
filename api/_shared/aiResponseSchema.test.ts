@@ -14,6 +14,7 @@ describe('parseGradeResponse', () => {
       feedback: '정확합니다.',
       followUpQuestion: '그렇다면...?',
       encouragement: null,
+      modelAnswer: null,
     })
   })
 
@@ -49,5 +50,14 @@ describe('parseGradeResponse', () => {
   it('필드 타입이 잘못되면 null을 반환한다', () => {
     const raw = JSON.stringify({ isCorrect: 'yes', feedback: 'F', followUpQuestion: null, encouragement: null })
     expect(parseGradeResponse(raw)).toBeNull()
+  })
+})
+
+describe('parseGradeResponse modelAnswer', () => {
+  const base = { isCorrect: true, feedback: 'F', followUpQuestion: 'Q', encouragement: null }
+
+  it('모범답안을 넘기고, 없으면 null로 둔다', () => {
+    expect(parseGradeResponse(JSON.stringify({ ...base, modelAnswer: 'M' }))?.modelAnswer).toBe('M')
+    expect(parseGradeResponse(JSON.stringify(base))?.modelAnswer).toBeNull()
   })
 })

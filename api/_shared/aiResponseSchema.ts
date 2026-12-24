@@ -27,5 +27,7 @@ export function parseGradeResponse(raw: string): AIGradeResponse | null {
     feedback: obj.feedback,
     followUpQuestion: (obj.followUpQuestion as string | null) ?? null,
     encouragement: (obj.encouragement as string | null) ?? null,
+    // 보조 정보라 빠져도 채점 실패로 보지 않는다
+    modelAnswer: typeof obj.modelAnswer === 'string' && obj.modelAnswer.trim() ? obj.modelAnswer : null,
   }
 }

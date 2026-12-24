@@ -15,6 +15,8 @@ export interface Feedback {
   feedback: string
   /** correct일 때만 */
   followUp?: string
+  /** correct일 때만. 예전 기록에는 없습니다. */
+  modelAnswer?: string
   /** incorrect, unknown일 때만 */
   encouragement?: string
 }
