@@ -4,6 +4,12 @@
 
 배포: https://itterview.vercel.app/
 
+## 화면
+
+| 직무·분야 고르기 | 오늘의 질문 | 채점과 피드백 |
+|---|---|---|
+| ![목표 직무와 이번 주 분야를 고르는 화면](docs/screenshots/01-onboarding.png) | ![AI가 낸 기술 면접 질문에 답을 쓰는 화면](docs/screenshots/02-question.png) | ![채점 결과와 해설, 참여 기록이 나오는 화면](docs/screenshots/03-feedback.png) |
+
 ## 프로젝트 개요
 
 - **대상**: IT 개발 직군 취업 준비생
