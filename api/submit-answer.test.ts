@@ -61,6 +61,15 @@ describe('submit-answer handler', () => {
     expect(res.body).toEqual({ isCorrect: false, feedback: 'F2', followUpQuestion: null, encouragement: 'E', modelAnswer: null })
   })
 
+  it('오답인데 격려가 비어 있으면 기본 문구를 채운다', async () => {
+    vi.spyOn(openrouter, 'callOpenRouter').mockResolvedValue(
+      JSON.stringify({ isCorrect: false, feedback: 'F', followUpQuestion: null, encouragement: null }),
+    )
+    const res = mockRes()
+    await handler(validReq, res as any)
+    expect((res.body as { encouragement: string }).encouragement).toContain('다시 도전')
+  })
+
   it('두 번 모두 파싱에 실패하면 502를 반환한다', async () => {
     vi.spyOn(openrouter, 'callOpenRouter').mockResolvedValue('이건 JSON이 아님')
     const res = mockRes()

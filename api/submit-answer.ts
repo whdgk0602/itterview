@@ -24,6 +24,9 @@ reason에는 답변에서 맞게 설명한 핵심이나 틀린 점을 먼저 한
 오답이거나 "모르겠다"는 답변이면 feedback에 질문의 정답과 핵심 원리를 간결하게 설명하고, encouragement에 내일 다시 도전할 수 있도록 격려 메시지를 채우고 followUpQuestion과 modelAnswer는 null로 두세요.
 어조는 존댓말을 사용하되 감정적이지 않고 객관적이며 전문적으로 유지하세요.`
 
+/** 작은 모델은 격려를 빠뜨리기도 한다. 오답에는 항상 격려를 보여준다. */
+const DEFAULT_ENCOURAGEMENT = '오늘 해설을 한 번 더 읽어두면 다음에는 자신 있게 답할 수 있어요. 내일 새 질문으로 다시 도전해봐요.'
+
 async function requestGrade(question: string, answer: string): Promise<AIGradeResponse | null> {
   const raw = await callOpenRouter(
     [
@@ -57,6 +60,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!result) {
       res.status(502).json({ error: 'AI 응답을 해석하지 못했습니다. 다시 시도해주세요.' })
       return
+    }
+
+    if (!result.isCorrect && !result.encouragement?.trim()) {
+      result = { ...result, encouragement: DEFAULT_ENCOURAGEMENT }
     }
 
     res.status(200).json(result)
