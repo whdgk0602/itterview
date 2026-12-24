@@ -31,7 +31,7 @@ describe('callOpenRouter', () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'x' } }] }) })
     vi.stubGlobal('fetch', fetchMock)
     await callOpenRouter([{ role: 'user', content: 'hi' }])
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ models: ['a:free', 'b:free'], reasoning: { effort: 'low' } })
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ models: ['a:free', 'b:free'], reasoning: { enabled: false } })
   })
 
   it('429 응답이면 OpenRouterError(429)를 던진다', async () => {
