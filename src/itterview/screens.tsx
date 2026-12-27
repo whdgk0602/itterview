@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { MAX_ANSWER_LENGTH } from '../../api/_shared/limits'
 import { FeedbackText } from './FeedbackText'
 import { useElapsedSeconds, useKeyboardViewport } from './hooks'
 import { Logo, Shell, type BackupActions, type JobSetting } from './layout'
@@ -170,11 +171,13 @@ export function AnswerScreen({ question, value, onChange, onSubmit, onDontKnow, 
           <div className="flex min-h-0 flex-1 flex-col rounded-card border-2 border-line pt-4 pr-3 pb-3 pl-5 transition-colors focus-within:border-brand">
             <div className="flex flex-wrap justify-between gap-x-3 pr-2 text-sm leading-5 text-sub">
               <label htmlFor={id} className="font-semibold text-body">내 답변</label>
-              <span>하루 한 번만 낼 수 있어요</span>
+              {/* 한도의 90%부터 남은 양을 알려준다 */}
+              <span>{value.length >= MAX_ANSWER_LENGTH * 0.9 ? `${value.length.toLocaleString('ko-KR')} / ${MAX_ANSWER_LENGTH.toLocaleString('ko-KR')}자` : '하루 한 번만 낼 수 있어요'}</span>
             </div>
             <textarea
               id={id}
               value={value}
+              maxLength={MAX_ANSWER_LENGTH}
               onChange={(e) => onChange(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.nativeEvent.isComposing && !empty) onSubmit()

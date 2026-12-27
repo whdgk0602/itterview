@@ -1,5 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { callAI } from './_shared/ai.js'
+import { isSameOrigin, isText } from './_shared/guard.js'
+import { MAX_OPTION_LENGTH } from './_shared/limits.js'
 import { OpenRouterError } from './_shared/openrouter.js'
 import type { DifficultyLevel, GenerateQuestionRequest, GenerateQuestionResponse } from '../types'
 
@@ -31,10 +33,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return
   }
 
+  if (!isSameOrigin(req)) {
+    res.status(403).json({ error: '잇터뷰 화면에서만 사용할 수 있어요.' })
+    return
+  }
+
   const { targetJob, focusTopic, difficultyLevel, recentQuestions } = (req.body ?? {}) as Partial<GenerateQuestionRequest>
 
   if (!targetJob || !focusTopic || !difficultyLevel) {
     res.status(400).json({ error: '필수 파라미터가 누락되었습니다.' })
+    return
+  }
+
+  if (![targetJob, focusTopic, difficultyLevel].every((value) => isText(value, MAX_OPTION_LENGTH))) {
+    res.status(400).json({ error: '요청 형식이 올바르지 않습니다.' })
     return
   }
 

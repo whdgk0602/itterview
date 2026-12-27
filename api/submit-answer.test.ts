@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import handler from './submit-answer'
 import * as openrouter from './_shared/openrouter'
 
+const headers = { origin: 'https://itterview.test', host: 'itterview.test' }
+
 function mockRes() {
   return {
     statusCode: 0,
@@ -18,7 +20,7 @@ function mockRes() {
 }
 
 const validReq = {
-  method: 'POST',
+  method: 'POST', headers,
   body: { question: '가상 메모리란?', answer: '물리 메모리를 확장한 개념입니다.' },
 } as any
 
@@ -35,7 +37,7 @@ describe('submit-answer handler', () => {
 
   it('필수 파라미터가 없으면 400을 반환한다', async () => {
     const res = mockRes()
-    await handler({ method: 'POST', body: {} } as any, res as any)
+    await handler({ method: 'POST', headers, body: {} } as any, res as any)
     expect(res.statusCode).toBe(400)
   })
 
@@ -84,5 +86,33 @@ describe('submit-answer handler', () => {
     const res = mockRes()
     await handler(validReq, res as any)
     expect(res.statusCode).toBe(429)
+  })
+
+  it('다른 사이트나 출처 없는 요청은 AI를 부르지 않고 403으로 막는다', async () => {
+    const call = vi.spyOn(openrouter, 'callOpenRouter')
+    for (const origin of ['https://evil.example', 'null', undefined]) {
+      const res = mockRes()
+      await handler({ ...validReq, headers: { ...headers, origin } }, res as any)
+      expect(res.statusCode).toBe(403)
+    }
+    expect(call).not.toHaveBeenCalled()
+  })
+
+  it('답변이 2,000자를 넘거나 질문이 지나치게 길면 400으로 막는다', async () => {
+    const call = vi.spyOn(openrouter, 'callOpenRouter').mockResolvedValue(
+      JSON.stringify({ isCorrect: true, feedback: 'F', followUpQuestion: 'Q', encouragement: null }),
+    )
+    const send = async (body: unknown) => {
+      const res = mockRes()
+      await handler({ ...validReq, body } as any, res as any)
+      return res
+    }
+    const long = await send({ question: 'Q', answer: 'a'.repeat(2001) })
+    expect(long.statusCode).toBe(400)
+    expect((long.body as { error: string }).error).toContain('2,000자')
+    expect((await send({ question: 'q'.repeat(1001), answer: 'A' })).statusCode).toBe(400)
+    expect((await send({ question: ['Q'], answer: 'A' })).statusCode).toBe(400)
+    expect(call).not.toHaveBeenCalled()
+    expect((await send({ question: 'Q', answer: 'a'.repeat(2000) })).statusCode).toBe(200)
   })
 })

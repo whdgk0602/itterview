@@ -112,6 +112,7 @@ itterview/
 │   ├── submit-answer.ts          # 채점 + 피드백 (LLM 1회 호출)
 │   └── _shared/
 │       ├── ai.ts                 # Groq → OpenRouter 순서로 호출
+│       ├── guard.ts, limits.ts   # 출처 확인, 길이 제한
 │       ├── openrouter.ts         # OpenRouter 호출 공통 헬퍼 + 에러 처리
 │       └── aiResponseSchema.ts   # 구조화 JSON 응답 파싱/검증
 ├── public/                       # 파비콘, 홈 화면 아이콘, 웹 매니페스트
