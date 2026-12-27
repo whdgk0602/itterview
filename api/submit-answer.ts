@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { callOpenRouter, OpenRouterError } from './_shared/openrouter.js'
+import { callAI } from './_shared/ai.js'
+import { OpenRouterError } from './_shared/openrouter.js'
 import { parseGradeResponse } from './_shared/aiResponseSchema.js'
 import type { AIGradeResponse, SubmitAnswerRequest } from '../types'
 
@@ -28,7 +29,7 @@ reason에는 답변에서 맞게 설명한 핵심이나 틀린 점을 먼저 한
 const DEFAULT_ENCOURAGEMENT = '오늘 해설을 한 번 더 읽어두면 다음에는 자신 있게 답할 수 있어요. 내일 새 질문으로 다시 도전해봐요.'
 
 async function requestGrade(question: string, answer: string): Promise<AIGradeResponse | null> {
-  const raw = await callOpenRouter(
+  const raw = await callAI(
     [
       { role: 'system', content: SYSTEM_PROMPT },
       { role: 'user', content: `질문: ${question}\n답변: ${answer}` },

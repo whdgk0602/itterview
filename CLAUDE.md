@@ -11,9 +11,9 @@
 | 영역 | 스택 |
 |---|---|
 | Frontend | React (SPA), 채팅 UI |
-| Backend | Node.js, Vercel Serverless Function **2개**(질문 생성 / 채점+피드백) (OpenRouter 키를 숨기는 프록시 역할만) |
+| Backend | Node.js, Vercel Serverless Function **2개**(질문 생성 / 채점+피드백) (AI API 키를 숨기는 프록시 역할만) |
 | Database | 없음 — 브라우저 Local Storage로 상태 관리 (MVP) |
-| AI | OpenRouter API, **무료(`:free`) 모델** — 모델명은 하드코딩 금지, 환경변수로 관리 |
+| AI | Groq API 무료 플랜(주력) → OpenRouter **무료(`:free`) 모델**(예비) — 모델명은 하드코딩 금지, 환경변수로 관리 |
 
 다른 스택(별도 DB 도입, 상태관리 라이브러리, CSS 프레임워크 등)이 필요하다고 판단되면 임의로 추가하지 말고 먼저 사용자에게 확인할 것. **Firebase는 도입하지 않는다** — Firebase Functions는 외부 API로 나가는 아웃바운드 호출에 유료(Blaze) 플랜이 필요해 이 프로젝트의 "API 키 프록시" 용도에는 Vercel보다 비용상 불리하다고 판단해 미채택 결정함.
 
@@ -26,7 +26,7 @@
 ## 아키텍처 규칙
 
 1. **AI 호출은 반드시 서버(Vercel Serverless Function)를 경유한다.**
-   OpenRouter API 키는 클라이언트(React) 코드나 번들에 절대 노출하지 않는다. `.env` / Vercel 환경변수로 서버 측에서만 관리한다.
+   Groq/OpenRouter API 키는 클라이언트(React) 코드나 번들에 절대 노출하지 않는다. `.env` / Vercel 환경변수로 서버 측에서만 관리한다.
 2. **클라이언트는 Local Storage가 유일한 영속 저장소다.**
    `userProfile`, `streak`, `lastCheckIn`, `history` 스키마(`PRD.md` 4장 참고)를 따르고, 스키마를 변경할 경우 `PRD.md`도 함께 갱신한다.
 3. **동적 난이도 조절 로직**은 클라이언트에서 최근 정답 이력을 읽어 API 요청 파라미터로 서버에 전달하거나, 서버가 요청 바디로 받은 이력을 기반으로 판단한다 — 어느 쪽으로 하든 로직이 클라이언트/서버 양쪽에 중복되지 않게 한 군데로 모은다.

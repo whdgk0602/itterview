@@ -56,7 +56,8 @@
 
 ## 서비스에 필요한 추가 설명
 
-- **OpenRouter API 키 발급**: https://openrouter.ai 가입 후 Keys 메뉴에서 키를 발급받아 `OPENROUTER_API_KEY`에 등록해야 실제 질문 생성/채점이 동작합니다. 키가 없으면 서버가 즉시 명확한 에러를 반환합니다(크래시가 아닙니다).
+- **Groq API 키 발급 (주력 AI)**: https://console.groq.com/keys 에서 발급해 `GROQ_API_KEY`에, 쓸 모델을 `GROQ_MODEL`에 쉼표로 등록합니다. 무료 플랜은 모델마다 하루 100회이고, 모두 실패하면 OpenRouter로 넘어갑니다. 키가 없으면 OpenRouter만 씁니다.
+- **OpenRouter API 키 발급 (예비 AI)**: https://openrouter.ai 가입 후 Keys 메뉴에서 키를 발급받아 `OPENROUTER_API_KEY`에 등록해야 실제 질문 생성/채점이 동작합니다. 키가 없으면 서버가 즉시 명확한 에러를 반환합니다(크래시가 아닙니다).
 - **무료 모델 이름은 자주 바뀝니다**: `OPENROUTER_MODEL`은 하드코딩하지 않고 환경변수로만 관리합니다. 특정 모델이 단종되거나 특정 제공사(provider) 라우팅이 막히면 https://openrouter.ai/models?max_price=0 에서 다른 `:free` 모델로 교체하세요. 교체 이력은 [`PRD.md`](./PRD.md)의 "정책 결정 사항" 표에서 확인할 수 있습니다.
 - **무료 모델의 일일/분당 한도**: OpenRouter는 계정에 크레딧을 한 번도 구매하지 않았다면 무료 모델 요청이 하루 50회(분당 20회)로 제한되고, 크레딧을 10달러 이상 구매하면 하루 1000회로 늘어납니다. 테스트를 반복하다 429가 계속 뜨면 이 한도 때문일 수 있습니다 — https://openrouter.ai/settings/credits 에서 잔여 크레딧/구매 이력을 확인하세요.
 - **Vercel 환경변수는 재배포해야 반영됩니다**: Vercel 프로젝트 Settings → Environment Variables에서 `OPENROUTER_API_KEY`/`OPENROUTER_MODEL`을 바꾼 뒤에는 반드시 Redeploy를 눌러야 새 값이 적용됩니다.
@@ -66,6 +67,7 @@
 
 1. `npm install`
 2. `.env.example`을 `.env.local`로 복사하고 값 채우기
+   - `GROQ_API_KEY`, `GROQ_MODEL`: Groq API 키와 모델 ID (선택)
    - `OPENROUTER_API_KEY`: OpenRouter API 키
    - `OPENROUTER_MODEL`: 사용할 무료(`:free`) 모델 ID. 쉼표로 여러 개를 적으면 앞 모델이 실패할 때 다음 모델을 씁니다 (최대 3개)
 3. `npm run dev` — 프론트엔드만 확인 (UI/로직 개발용)
@@ -105,10 +107,11 @@ itterview/
 │   ├── theme.css                 # 디자인 토큰과 글꼴 (Tailwind CSS v4, Pretendard)
 │   ├── App.tsx                   # 화면 전환(온보딩/복구/메인) 및 데이터 배선
 │   └── main.tsx
-├── api/                          # Vercel Serverless Function (OpenRouter 프록시)
+├── api/                          # Vercel Serverless Function (AI 프록시)
 │   ├── generate-question.ts      # 질문 생성
 │   ├── submit-answer.ts          # 채점 + 피드백 (LLM 1회 호출)
 │   └── _shared/
+│       ├── ai.ts                 # Groq → OpenRouter 순서로 호출
 │       ├── openrouter.ts         # OpenRouter 호출 공통 헬퍼 + 에러 처리
 │       └── aiResponseSchema.ts   # 구조화 JSON 응답 파싱/검증
 ├── public/                       # 파비콘, 홈 화면 아이콘, 웹 매니페스트
@@ -125,7 +128,7 @@ itterview/
 | Frontend | React 18 + TypeScript (SPA), Tailwind CSS v4, Vite |
 | Backend | Node.js — Vercel Serverless Function 2개 (`api/generate-question.ts`, `api/submit-answer.ts`). OpenRouter API 키를 숨기는 프록시 역할만 수행 |
 | Database | 없음 — 브라우저 Local Storage로 상태 관리 (MVP) |
-| AI | OpenRouter API, 무료(`:free`) 모델 — 모델명은 하드코딩하지 않고 환경변수(`OPENROUTER_MODEL`)로 관리 |
+| AI | Groq API 무료 플랜(주력), OpenRouter 무료(`:free`) 모델(예비) — 모델명은 하드코딩하지 않고 환경변수(`GROQ_MODEL`, `OPENROUTER_MODEL`)로 관리 |
 | Test | Vitest (`src/lib`, `api/_shared`, API 라우트 핸들러) |
 
 ## 문서

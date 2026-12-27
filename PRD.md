@@ -23,7 +23,7 @@
 | Frontend | React (SPA) | 하루 한 문제에 맞춘 단계별 화면(질문 → 답변 → 채점 → 결과) |
 | Backend | Node.js (Vercel Serverless Function 2개: 질문 생성 / 채점+피드백) | 목적이 다른 두 프롬프트를 분리해 각각 OpenRouter API 키를 숨기는 프록시 역할만 수행. 둘 다 OpenRouter 호출/에러 처리 로직은 공통 헬퍼(`_shared/openrouter.ts`)로 공유. Firebase Functions는 외부 API 아웃바운드 호출에 유료(Blaze) 플랜이 필요해 비용상 불리하므로 미채택 |
 | Database | Local Storage | 초기 MVP 단계에서의 비용 절감 및 빠른 구현 (Client-side) |
-| AI Model | OpenRouter API (무료 모델, `:free` 접미사) | 특정 모델명을 하드코딩하지 않고 환경변수로 관리 (무료 모델은 목록이 자주 바뀌고 rate limit이 있음) |
+| AI Model | Groq API 무료 플랜(주력), OpenRouter API 무료 모델(예비, `:free` 접미사) | 특정 모델명을 하드코딩하지 않고 환경변수로 관리 (무료 모델은 목록이 자주 바뀌고 rate limit이 있음) |
 
 ---
 
@@ -40,7 +40,7 @@
 
 ### F2. 데일리 질문 생성 (AI 출제)
 
-- 유저가 서비스에 접속하면 Vercel API를 통해 AI 모델(OpenRouter)에 질문 생성 요청
+- 유저가 서비스에 접속하면 Vercel API를 통해 AI 모델에 질문 생성 요청
 - 로컬 스토리지에 저장된 유저의 전날 정답 여부를 파악하여 동적 난이도 조절 적용
   - 난이도는 `기초` / `보통` / `심화` 3단계
   - 2일 연속 오답 시 한 단계 하향 (최저 `기초`에서는 유지)
@@ -144,10 +144,10 @@
 
 | 항목 | 결정 |
 |---|---|
-| AI 모델 비용 | OpenRouter 무료(`:free`) 모델 사용. 모델명은 하드코딩하지 않고 환경변수로 관리 (무료 모델 목록/rate limit이 자주 바뀜) |
+| AI 모델 비용 | Groq 무료 플랜을 먼저 쓰고, 실패하거나 한도를 넘으면 OpenRouter 무료(`:free`) 모델을 쓴다 (2026-12-27: OpenRouter 무료 한도 하루 50회를 다른 프로젝트와 나눠 써서 변경). 모델명은 하드코딩하지 않고 환경변수로 관리 (무료 모델 목록/rate limit이 자주 바뀜) |
 | 백엔드 | Vercel Serverless Function 2개(질문 생성 / 채점+피드백)로 OpenRouter 키를 숨기는 프록시만 수행. 목적이 다른 두 프롬프트라 분리, 공통 로직은 `_shared/openrouter.ts`로 공유. Firebase는 아웃바운드 호출에 유료 플랜이 필요해 미채택 |
 | 채점 로직 | AI가 자유서술형 답변을 보고 판단. 정답 여부(`isCorrect`)와 피드백을 한 번의 LLM 호출에서 구조화된 JSON으로 함께 받음 (F4 참고) |
 | 스트릭 보호 | 하루 결석까지는 유예, 이틀 이상 결석 시 리셋 (F5 참고) |
-| 사용 모델 | `nvidia/nemotron-3.5-lightning:free` 외 예비 2개 (OpenRouter, 무료 티어). 쉼표로 여러 개를 적으면 앞 모델이 실패할 때 다음 모델을 쓴다. `.env` 값으로만 관리하며 코드에 하드코딩하지 않음 (2026-09-02: 기존 `google/gemma-2-9b-it:free` 단종으로 `google/gemma-4-31b-it:free`로 교체 → 2026-09-04: Google AI Studio 무료 라우팅 상시 429로 `z-ai/glm-5.2:free`로 재교체 → 2026-11-02: `z-ai/glm-5.2:free` 단종(404)으로 `nvidia/nemotron-3-ultra-550b-a55b:free`로 교체. Gemma 4는 여전히 Google AI Studio 단일 경로라 제외 → 2026-12-24: Nvidia 장애로 질문 생성이 멈춰, `nvidia/nemotron-3.5-lightning:free` → `nvidia/nemotron-3-ultra-550b-a55b:free` → `z-ai/glm-5.3:free` 순서의 자동 대체로 변경. 응답이 1분 가까이 걸려 추론은 끈다) |
+| 사용 모델 | 주력(Groq): `openai/gpt-oss-120b` → `qwen/qwen3.8-27b`, 모델마다 하루 100회. 예비(OpenRouter): `nvidia/nemotron-3.5-lightning:free` 외 예비 2개 (OpenRouter, 무료 티어). 쉼표로 여러 개를 적으면 앞 모델이 실패할 때 다음 모델을 쓴다. `.env` 값으로만 관리하며 코드에 하드코딩하지 않음 (2026-09-02: 기존 `google/gemma-2-9b-it:free` 단종으로 `google/gemma-4-31b-it:free`로 교체 → 2026-09-04: Google AI Studio 무료 라우팅 상시 429로 `z-ai/glm-5.2:free`로 재교체 → 2026-11-02: `z-ai/glm-5.2:free` 단종(404)으로 `nvidia/nemotron-3-ultra-550b-a55b:free`로 교체. Gemma 4는 여전히 Google AI Studio 단일 경로라 제외 → 2026-12-24: Nvidia 장애로 질문 생성이 멈춰, `nvidia/nemotron-3.5-lightning:free` → `nvidia/nemotron-3-ultra-550b-a55b:free` → `z-ai/glm-5.3:free` 순서의 자동 대체로 변경. 응답이 1분 가까이 걸려 추론은 끈다) |
 | 데이터 유실 대응 | 서버 DB 없이 Local Storage만 사용하는 MVP 특성상, JSON 백업 파일 내보내기/가져오기 기능을 추가. 온보딩 화면·손상 데이터 복구 화면·메인 화면 모두에서 가져오기가 가능해, 기기 변경이나 브라우저 데이터 초기화 시 사용자가 직접 파일로 복원할 수 있음 |
 | Rate limit 초과 UX | 서버가 429 상태와 함께 "요청 한도를 초과했습니다. 잠시 후 다시 시도해주세요." 메시지를 반환하고, 클라이언트는 이 실제 메시지를 그대로 화면에 표시 (질문 생성 실패 시 "다시 시도" 버튼 제공, 채점 실패 시 작성한 답변을 그대로 다시 전송). 그 밖의 AI 오류는 모델명이나 상태 코드를 노출하지 않고 안내 문구만 보여주며, 원인은 서버 로그에 남긴다 |

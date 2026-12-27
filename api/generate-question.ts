@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { callOpenRouter, OpenRouterError } from './_shared/openrouter.js'
+import { callAI } from './_shared/ai.js'
+import { OpenRouterError } from './_shared/openrouter.js'
 import type { DifficultyLevel, GenerateQuestionRequest, GenerateQuestionResponse } from '../types'
 
 const LEVEL_GUIDE: Record<DifficultyLevel, string> = {
@@ -38,7 +39,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const question = await callOpenRouter([
+    const question = await callAI([
       {
         role: 'system',
         content: `당신은 10년 차 이상의 시니어 개발자이자 깐깐하지만 실력 향상에 진심인 기술 면접관입니다. 지원자 직무는 "${targetJob}"이고, 오늘의 주제는 "${focusTopic}", 오늘의 난이도는 "${difficultyLevel}"입니다.
