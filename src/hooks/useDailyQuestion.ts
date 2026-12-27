@@ -9,6 +9,8 @@ const FALLBACK_ERROR = '질문을 불러오지 못했어요. 다시 시도해주
 export function useDailyQuestion(today: Date) {
   const [pending, setPending] = useState(() => keepPending(loadPending(), today))
   const [error, setError] = useState<string | null>(null)
+  const [replacing, setReplacing] = useState(false)
+  const [replaceError, setReplaceError] = useState<string | null>(null)
   // 진행 중인 요청 번호. 0이면 없음. 번호가 바뀐 뒤 도착한 응답은 버린다.
   const requestId = useRef(0)
   const lastId = useRef(0)
@@ -24,11 +26,14 @@ export function useDailyQuestion(today: Date) {
   }, [today])
 
   const fetchQuestion = useCallback(
-    async (profile: UserProfile, recentQuestions: string[]) => {
+    /** replace면 새 질문을 받을 때까지 지금 질문과 답변을 남겨두고, 실패하면 그대로 돌아간다. */
+    async (profile: UserProfile, recentQuestions: string[], replace = false) => {
       if (requestId.current) return
       const id = ++lastId.current
       requestId.current = id
       setError(null)
+      setReplaceError(null)
+      setReplacing(replace)
 
       let question: string | null = null
       let message = FALLBACK_ERROR
@@ -55,7 +60,9 @@ export function useDailyQuestion(today: Date) {
 
       if (requestId.current !== id) return
       requestId.current = 0
-      if (question) update({ date: todayString(), question, answer: '' })
+      setReplacing(false)
+      if (question) update({ date: todayString(), question, answer: '', ...(replace && { replaced: true }) })
+      else if (replace) setReplaceError(message)
       else setError(message)
     },
     [update],
@@ -73,10 +80,12 @@ export function useDailyQuestion(today: Date) {
     ({ keepDraft = false } = {}) => {
       requestId.current = 0
       setError(null)
+      setReplacing(false)
+      setReplaceError(null)
       if (!keepDraft || !pending?.answer.trim()) update(null)
     },
     [pending, update],
   )
 
-  return { pending, error, fetchQuestion, setAnswer, clearQuestion }
+  return { pending, error, replacing, replaceError, fetchQuestion, setAnswer, clearQuestion }
 }

@@ -12,6 +12,12 @@ describe('loadPending / savePending', () => {
     expect(loadPending()).toEqual(pending)
   })
 
+  it('문제를 이미 바꿨다는 표시를 유지한다', () => {
+    const pending = { date: '2026-12-23', question: 'Q', answer: '', replaced: true }
+    savePending(pending)
+    expect(loadPending()).toEqual(pending)
+  })
+
   it('null을 저장하면 지워진다', () => {
     savePending({ date: '2026-12-23', question: 'Q', answer: '' })
     savePending(null)

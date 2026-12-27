@@ -28,7 +28,8 @@ function App() {
   const { state, isCorrupted, resetCorrupted, completeOnboarding, pickCategory, changeJob, recordAnswer, importBackup } =
     useLocalStorage()
   const { today, refreshToday } = useToday()
-  const { pending, error: questionError, fetchQuestion, setAnswer, clearQuestion } = useDailyQuestion(today)
+  const { pending, error: questionError, replacing, replaceError, fetchQuestion, setAnswer, clearQuestion } =
+    useDailyQuestion(today)
   const { submission, error: gradingError, submitAnswer, cancelGrading } = useSubmitAnswer()
   // 방금 채점이 끝났을 때만 있다. 새로고침하면 사라져 완료 화면으로 넘어간다.
   const [justGraded, setJustGraded] = useState<{ date: string; previousLevel: DifficultyLevel } | null>(null)
@@ -44,6 +45,12 @@ function App() {
   const requestQuestion = useCallback(() => {
     if (state) fetchQuestion(state.userProfile, state.history.slice(-10).map((entry) => entry.question))
   }, [state, fetchQuestion])
+
+  function replaceQuestion() {
+    if (!state || !pending) return
+    const recent = [...state.history.map((entry) => entry.question), pending.question].slice(-10)
+    fetchQuestion(state.userProfile, recent, true)
+  }
 
   useEffect(() => {
     if (needsQuestion) requestQuestion()
@@ -126,6 +133,7 @@ function App() {
         />
       )
     }
+    if (pending && replacing) return <QuestionLoadingScreen {...main} />
     if (pending) {
       return (
         <AnswerScreen
@@ -135,6 +143,8 @@ function App() {
           onChange={setAnswer}
           onSubmit={() => handleSubmit(pending.answer.trim(), false)}
           onDontKnow={() => handleSubmit(DONT_KNOW, true)}
+          onReplace={pending.replaced ? undefined : replaceQuestion}
+          replaceError={replaceError ?? undefined}
           error={gradingError?.question === pending.question ? gradingError.message : undefined}
         />
       )

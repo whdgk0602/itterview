@@ -122,19 +122,24 @@ export function QuestionErrorScreen({ message, onRetry, ...props }: MainProps & 
 }
 
 /* B-2. 답변 작성 / B-8. 채점 실패(error를 넘기면) */
-export function AnswerScreen({ question, value, onChange, onSubmit, onDontKnow, error, ...props }: MainProps & {
+export function AnswerScreen({ question, value, onChange, onSubmit, onDontKnow, onReplace, replaceError, error, ...props }: MainProps & {
   question: string
   /** 작성 중인 답변. 바뀔 때마다 localStorage에 저장하세요. */
   value: string
   onChange: (v: string) => void
   onSubmit: () => void
   onDontKnow: () => void
+  /** 다른 문제로 바꾸기. 오늘 이미 바꿨으면 넘기지 않습니다. */
+  onReplace?: () => void
+  /** 문제 바꾸기 실패 문구 */
+  replaceError?: string
   /** 채점 실패 문구 */
   error?: string
 }) {
   const id = useId()
   const keyboard = useKeyboardViewport()
   const [expanded, setExpanded] = useState(false)
+  const [confirming, setConfirming] = useState(false)
   const compact = keyboard !== null
   const empty = value.trim() === ''
   useEffect(() => { if (!compact) setExpanded(false) }, [compact])
@@ -160,6 +165,7 @@ export function AnswerScreen({ question, value, onChange, onSubmit, onDontKnow, 
             </div>
           </div>
         )}
+        {replaceError && !compact && <div className="px-4 pb-3 lg:px-0"><Notice title="문제를 바꾸지 못했어요">{replaceError} 지금 문제와 답변은 그대로 있어요.</Notice></div>}
         <div className={`flex min-h-0 flex-1 flex-col lg:flex-none ${compact ? 'px-3 pb-2.5' : 'px-4 pb-4 lg:px-0'}`}>
           <div className="flex min-h-0 flex-1 flex-col rounded-card border-2 border-line pt-4 pr-3 pb-3 pl-5 transition-colors focus-within:border-brand">
             <div className="flex flex-wrap justify-between gap-x-3 pr-2 text-sm leading-5 text-sub">
@@ -192,7 +198,18 @@ export function AnswerScreen({ question, value, onChange, onSubmit, onDontKnow, 
               )}
             </div>
           </div>
+          {onReplace && !compact && <Button variant="text" onClick={() => setConfirming(true)} className="mt-1.5 h-11 self-center rounded-full px-4 text-sm lg:self-start">문제가 이상해요</Button>}
         </div>
+        <Modal open={confirming} onClose={() => setConfirming(false)} label="다른 문제로 바꿀까요?" className="m-auto w-[calc(100%-40px)] max-w-100 rounded-panel open:animate-fade">
+          <div className="flex flex-col gap-2 px-5 pt-7 pb-5">
+            <h2 className="text-[21px] leading-[31px] font-extrabold tracking-[-0.02em]">다른 문제로 바꿀까요?</h2>
+            <p className="leading-6.5 text-body">하루에 한 번만 바꿀 수 있어요.{!empty && ' 새 문제를 받으면 쓰던 답변은 지워져요.'}</p>
+            <div className="mt-3.5 flex gap-2">
+              <Button variant="secondary" autoFocus onClick={() => setConfirming(false)} className="h-13 flex-1 rounded-button px-3 text-base">취소</Button>
+              <Button onClick={() => { setConfirming(false); onReplace?.() }} className="h-13 flex-2 rounded-button px-3 text-base">문제 바꾸기</Button>
+            </div>
+          </div>
+        </Modal>
       </Shell>
     </div>
   )

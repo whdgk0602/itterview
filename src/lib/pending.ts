@@ -7,13 +7,14 @@ export interface PendingAnswer {
   date: string // 질문을 받은 날, YYYY-MM-DD
   question: string
   answer: string
+  replaced?: boolean // "문제가 이상해요"로 이미 한 번 바꾼 질문
 }
 
 export function loadPending(): PendingAnswer | null {
   try {
     const parsed = JSON.parse(window.localStorage.getItem(PENDING_KEY) ?? 'null') as Partial<PendingAnswer> | null
     if (!parsed || typeof parsed.date !== 'string' || typeof parsed.question !== 'string' || typeof parsed.answer !== 'string') return null
-    return { date: parsed.date, question: parsed.question, answer: parsed.answer }
+    return { date: parsed.date, question: parsed.question, answer: parsed.answer, ...(parsed.replaced === true && { replaced: true }) }
   } catch {
     return null
   }
