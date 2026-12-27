@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { GenerateQuestionResponse, UserProfile } from '../../types'
+import { track } from '../lib/analytics'
 import { todayString } from '../lib/date'
 import { keepPending, loadPending, savePending, type PendingAnswer } from '../lib/pending'
 
@@ -61,6 +62,8 @@ export function useDailyQuestion(today: Date) {
       if (requestId.current !== id) return
       requestId.current = 0
       setReplacing(false)
+      if (question) track(replace ? 'question_replaced' : 'question_received', {})
+      else track('error_shown', { stage: 'question' })
       if (question) update({ date: todayString(), question, answer: '', ...(replace && { replaced: true }) })
       else if (replace) setReplaceError(message)
       else setError(message)

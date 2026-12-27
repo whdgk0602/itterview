@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import type { AIGradeResponse } from '../../types'
+import { track } from '../lib/analytics'
 
 const TIMEOUT_MS = 60_000
 const FALLBACK_ERROR = '답변을 채점하지 못했어요. 다시 시도해주세요.'
@@ -52,7 +53,10 @@ export function useSubmitAnswer() {
     if (controllerRef.current !== controller) return null
     controllerRef.current = null
     setSubmission(null)
-    if (!result) setError({ question, message })
+    if (!result) {
+      setError({ question, message })
+      track('error_shown', { stage: 'grading' })
+    }
     return result
   }, [])
 

@@ -68,6 +68,7 @@
 1. `npm install`
 2. `.env.example`을 `.env.local`로 복사하고 값 채우기
    - `GROQ_API_KEY`, `GROQ_MODEL`: Groq API 키와 모델 ID (선택)
+   - `VITE_POSTHOG_KEY`: 익명 사용 기록용 PostHog 키 (선택, 없으면 기록하지 않음)
    - `OPENROUTER_API_KEY`: OpenRouter API 키
    - `OPENROUTER_MODEL`: 사용할 무료(`:free`) 모델 ID. 쉼표로 여러 개를 적으면 앞 모델이 실패할 때 다음 모델을 씁니다 (최대 3개)
 3. `npm run dev` — 프론트엔드만 확인 (UI/로직 개발용)
@@ -103,6 +104,7 @@ itterview/
 │   │   ├── view.ts               # 저장 데이터 → 화면 데이터 변환, 난이도 안내 문구
 │   │   ├── streak.ts             # 스트릭 유예/리셋 계산
 │   │   ├── difficulty.ts         # 난이도 자동 조절 계산
+│   │   ├── analytics.ts          # 익명 사용 기록 (정해진 이벤트만)
 │   │   └── date.ts               # 로컬 날짜 포맷
 │   ├── theme.css                 # 디자인 토큰과 글꼴 (Tailwind CSS v4, Pretendard)
 │   ├── App.tsx                   # 화면 전환(온보딩/복구/메인) 및 데이터 배선

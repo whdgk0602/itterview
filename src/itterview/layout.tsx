@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ANALYTICS_ENABLED } from '../lib/analytics'
 import { FourWeeks, LevelBar } from './marks'
 import { Mug } from './Mug'
 import { PastRecord } from './record'
@@ -97,6 +98,7 @@ function SettingsMenu({ onExport, onImport, importFailed = false, job }: BackupA
           {item(importFailed ? '다른 백업 파일 고르기' : '백업 불러오기', '저장해둔 파일로 기록을 바꿔요', picker.open)}
           {importFailed && <Notice title="백업을 불러오지 못했어요" className="m-1">잇터뷰에서 저장한 파일인지 확인해주세요. 지금 기록은 그대로예요.</Notice>}
           {picker.input}
+          {ANALYTICS_ENABLED && <p className="mx-3.5 mt-1 border-t border-line pt-3 pb-2 text-[13px] leading-5 text-sub">서비스 개선을 위해 익명 사용 기록을 모아요. 질문과 답변 내용은 모으지 않아요.</p>}
         </div>
       )}
       <Modal open={editingJob} onClose={() => setEditingJob(false)} label="직무 바꾸기" className="m-auto w-[calc(100%-40px)] max-w-110 rounded-panel open:animate-fade">

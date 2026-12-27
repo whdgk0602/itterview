@@ -18,8 +18,10 @@ import {
   WeeklyCategoryScreen,
   needsCategoryPick,
 } from './itterview'
+import { track } from './lib/analytics'
 import { formatLocalDate, todayString } from './lib/date'
 import { downloadBackup } from './lib/storage'
+import { calculateStreak } from './lib/streak'
 import { levelMessage, stripBold, toCategory, toFeedback, toJob, toProgress } from './lib/view'
 
 const DONT_KNOW = '모르겠어요'
@@ -83,6 +85,11 @@ function App() {
     if (!result) return
     const date = todayString()
     recordAnswer({ ...result, date, question, answer, isUnknown, isCorrect: result.isCorrect && !isUnknown })
+    track('answer_completed', {
+      result: isUnknown ? 'unknown' : result.isCorrect ? 'correct' : 'incorrect',
+      level: previousLevel,
+      streak: calculateStreak(state.streak, state.lastCheckIn, date),
+    })
     setJustGraded({ date, previousLevel })
     clearQuestion()
     refreshToday()
@@ -95,9 +102,10 @@ function App() {
     if (!state) {
       return (
         <OnboardingScreen
-          onStart={({ job, category }) =>
+          onStart={({ job, category }) => {
             completeOnboarding({ targetJob: job, focusTopic: category, difficultyLevel: '보통' })
-          }
+            track('started', {})
+          }}
           onImport={handleImport}
           importFailed={importFailed}
         />
